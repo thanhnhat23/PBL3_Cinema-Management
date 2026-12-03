@@ -6,19 +6,19 @@ namespace CinemaAPI.Models
         public string BaseUrl { get; set; } = null!;
         public string ImageBaseUrl { get; set; } = null!;
         public string YoutubeBaseUrl { get; set; } = null!;
-        public Endpoints ConfigEndpoints { get; set; } = null!;
+        public Endpoints ConfigEndpoints { get; set; } = new();
     }
 
     public class Endpoints
     {
-        public string NowPlaying { get; set; } = null!;
-        public string Upcoming { get; set; } = null!;
-        public string Popular { get; set; } = null!;
-        public string Genres { get; set; } = null!;
-        public string Credits { get; set; } = null!;
-        public string MovieDetails { get; set; } = null!;
-        public string Videos { get; set; } = null!;
-        public string MovieReviews { get; set; } = null!;
+        public string NowPlaying { get; set; } = "movie/now_playing";
+        public string Upcoming { get; set; } = "movie/upcoming";
+        public string Popular { get; set; } = "movie/popular";
+        public string Genres { get; set; } = "genre/movie/list";
+        public string Credits { get; set; } = "movie/{movie_id}/credits";
+        public string MovieDetails { get; set; } = "movie/{movie_id}";
+        public string Videos { get; set; } = "movie/{movie_id}/videos";
+        public string MovieReviews { get; set; } = "movie/{movie_id}/reviews";
     }
 
     public class GeminiConfig

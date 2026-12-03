@@ -157,7 +157,7 @@ builder.Services.AddHttpClient<ITmdbService, TmdbService>(client =>
     }
 
     client.BaseAddress = new Uri(baseUrl);
-});
+}).RemoveAllLoggers();
 
 builder.Services.AddControllers().AddJsonOptions(options =>
     {
