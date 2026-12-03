@@ -1,7 +1,7 @@
 namespace CinemaAPI.Models.DTOs
 {
     public record LoginRequest(string userName, string password);
-    public record RegisterRequest(string userName, string email, string password, string role, DateTime birthDate);
+    public record RegisterRequest(string userName, string email, string password, DateTime birthDate);
     public record VerifyEmailRequest(string verificationToken);
     public record ResetPassRequest(string email, string newPassword);
     public record CheckPasswordResetRequest(string email, string resetToken);

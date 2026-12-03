@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: cinema-api-v2
+    runtime: docker
+    rootDir: server/CinemaAPI
+    dockerContext: .
+    dockerfilePath: ./Dockerfile
+    region: singapore
+    plan: free
+    autoDeployTrigger: 'off'
+    healthCheckPath: /api/ping
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ASPNETCORE_URLS
+        value: http://+:10000
+      - key: Database__AutoMigrate
+        value: 'true'
+      - key: Database__UseTiDbMigrations
+        value: 'true'
+      - key: ConnectionStrings__CinemaDatabase
+        sync: false
+      - key: ConnectionStrings__CinemaMongoDB
+        sync: false
+      # Set the private endpoint of cinema-redis in StackExchange.Redis host:port format.
+      - key: Redis__ConnectionString
+        sync: false
+      - key: Jwt__Key
+        generateValue: true
+      - key: Jwt__Issuer
+        value: CinemaAPI
+      - key: Jwt__Audience
+        value: CinemaClient
+      - key: TmdbConfig__BaseUrl
+        value: https://api.themoviedb.org/3/
+      - key: TmdbConfig__ApiKey
+        sync: false
+      - key: Resend__ApiKey
+        sync: false

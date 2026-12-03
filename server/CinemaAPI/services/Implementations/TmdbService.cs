@@ -16,21 +16,20 @@ public class TmdbService : ITmdbService
     private readonly HttpClient _httpClient;
     // SQL
     private readonly AppDbContext _dbContext;
-    // NoSQL
-    private readonly MongoDbContext _mongoDbContext;
+    private readonly IServiceProvider _services;
     private readonly TmdbConfig _config;
     private readonly ILogger<TmdbService> _logger;
 
     public TmdbService(
         HttpClient httpClient,
         AppDbContext sqlContext,
-        MongoDbContext mongoContext,
-        IOptions<TmdbConfig> config,
+        IServiceProvider services,
+        IOptionsSnapshot<TmdbConfig> config,
         ILogger<TmdbService> logger)
     {
         _httpClient = httpClient;
         _dbContext = sqlContext;
-        _mongoDbContext = mongoContext;
+        _services = services;
         _config = config.Value;
         _logger = logger;
     }
@@ -86,7 +85,7 @@ public class TmdbService : ITmdbService
         }
     }
 
-    public async Task SyncMovieAsync(string endpointType)
+    public async Task SyncMovieAsync(string endpointType, int? pageLimit = null)
     {
         if (_config == null || _config.ConfigEndpoints == null)
             throw new Exception("TmdbConfig is missing in appsettings.json");
@@ -99,7 +98,8 @@ public class TmdbService : ITmdbService
         else if (endpointType == "popular") endpoint = _config.ConfigEndpoints.Popular;
         else throw new ArgumentException("Invalid endpointType specified.");
 
-        for (int page = 1; page <= MaxSyncPages; page++)
+        var pagesToSync = Math.Clamp(pageLimit ?? MaxSyncPages, 1, MaxSyncPages);
+        for (int page = 1; page <= pagesToSync; page++)
         {
             var options = new JsonSerializerOptions
             {
@@ -201,6 +201,7 @@ public class TmdbService : ITmdbService
         if (_config == null || _config.ConfigEndpoints == null)
             throw new Exception("TmdbConfig is missing in appsettings.json");
 
+        var reviews = _services.GetRequiredService<MongoDbContext>().Reviews;
         var api_key = _config.ApiKey;
         var movies = await _dbContext.Movies.AsNoTracking().ToListAsync();
 
@@ -226,7 +227,7 @@ public class TmdbService : ITmdbService
                 {
                     var normalizedUsername = review.author_details?.username ?? review.author;
 
-                    var existingReview = await _mongoDbContext.Reviews
+                    var existingReview = await reviews
                         .Find(r => r.movie_id == movie.movie_id
                                    && r.username == normalizedUsername
                                    && r.comment == review.content)
@@ -234,7 +235,7 @@ public class TmdbService : ITmdbService
 
                     if (!existingReview)
                     {
-                        await _mongoDbContext.Reviews.InsertOneAsync(new Review
+                        await reviews.InsertOneAsync(new Review
                         {
                             movie_id = movie.movie_id,
                             user_id = null,
