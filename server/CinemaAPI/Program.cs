@@ -36,9 +36,17 @@ builder.Services.AddCors(options =>
 
 // Configure Database Connection
 var connectionString = builder.Configuration.GetConnectionString("CinemaDatabase");
+var useTiDbMigrations = builder.Configuration.GetValue<bool>("Database:UseTiDbMigrations");
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseMySql(connectionString, Microsoft.EntityFrameworkCore.ServerVersion.AutoDetect(connectionString))
-);
+{
+    options.UseMySql(connectionString, Microsoft.EntityFrameworkCore.ServerVersion.AutoDetect(connectionString));
+    if (useTiDbMigrations)
+    {
+        options.ReplaceService<
+            Microsoft.EntityFrameworkCore.Migrations.IMigrationsSqlGenerator,
+            CinemaAPI.Migrations.TiDbMigrationsSqlGenerator>();
+    }
+});
 
 // Configure MongoDB
 builder.Services.AddSingleton<MongoDbContext>();

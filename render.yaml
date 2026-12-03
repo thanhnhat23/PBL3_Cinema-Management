@@ -16,6 +16,8 @@ services:
         value: http://+:10000
       - key: Database__AutoMigrate
         value: 'true'
+      - key: Database__UseTiDbMigrations
+        value: 'true'
       - key: ConnectionStrings__CinemaDatabase
         sync: false
       - key: ConnectionStrings__CinemaMongoDB
