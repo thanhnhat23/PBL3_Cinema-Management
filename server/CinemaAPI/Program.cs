@@ -246,6 +246,8 @@ using (var scope = app.Services.CreateScope())
             throw;
         }
     }
+
+    await AdminBootstrap.RunAsync(services, app.Configuration);
 }
 
 // Configure the HTTP request pipeline.
