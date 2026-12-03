@@ -75,15 +75,7 @@ namespace CinemaAPI.Controllers
         {
             try
             {
-                UserType? role = null;
-                if (!string.IsNullOrWhiteSpace(request.role)
-                    && Enum.TryParse<UserType>(request.role, true, out var parsedRole)
-                    && Enum.IsDefined(typeof(UserType), parsedRole))
-                {
-                    role = parsedRole;
-                }
-
-                var response = await _authService.RegisterAsync(request, role);
+                var response = await _authService.RegisterAsync(request, UserType.User);
                 if (!response)
                     return BadRequest(new { Message = "Email is already in use." });
 
