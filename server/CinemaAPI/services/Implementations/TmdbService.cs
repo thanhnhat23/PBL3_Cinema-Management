@@ -24,7 +24,7 @@ public class TmdbService : ITmdbService
         HttpClient httpClient,
         AppDbContext sqlContext,
         IServiceProvider services,
-        IOptions<TmdbConfig> config,
+        IOptionsSnapshot<TmdbConfig> config,
         ILogger<TmdbService> logger)
     {
         _httpClient = httpClient;
@@ -85,7 +85,7 @@ public class TmdbService : ITmdbService
         }
     }
 
-    public async Task SyncMovieAsync(string endpointType)
+    public async Task SyncMovieAsync(string endpointType, int? pageLimit = null)
     {
         if (_config == null || _config.ConfigEndpoints == null)
             throw new Exception("TmdbConfig is missing in appsettings.json");
@@ -98,7 +98,8 @@ public class TmdbService : ITmdbService
         else if (endpointType == "popular") endpoint = _config.ConfigEndpoints.Popular;
         else throw new ArgumentException("Invalid endpointType specified.");
 
-        for (int page = 1; page <= MaxSyncPages; page++)
+        var pagesToSync = Math.Clamp(pageLimit ?? MaxSyncPages, 1, MaxSyncPages);
+        for (int page = 1; page <= pagesToSync; page++)
         {
             var options = new JsonSerializerOptions
             {

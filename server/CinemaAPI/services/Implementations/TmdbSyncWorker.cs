@@ -4,6 +4,7 @@ using CinemaAPI.Models;
 using Microsoft.EntityFrameworkCore;
 using StackExchange.Redis;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.Options;
 using CinemaAPI.Hubs;
 
 public class TmdbSyncWorker : BackgroundService
@@ -12,17 +13,20 @@ public class TmdbSyncWorker : BackgroundService
     private readonly ILogger<TmdbSyncWorker> _logger;
     private readonly IConnectionMultiplexer _redis;
     private readonly IHubContext<SeatLockHub> _hubContext;
+    private readonly IConfiguration _configuration;
 
     public TmdbSyncWorker(
         IServiceProvider serviceProvider, 
         ILogger<TmdbSyncWorker> logger,
         IConnectionMultiplexer redis,
-        IHubContext<SeatLockHub> hubContext)
+        IHubContext<SeatLockHub> hubContext,
+        IConfiguration configuration)
     {
         _serviceProvider = serviceProvider;
         _logger = logger;
         _redis = redis;
         _hubContext = hubContext;
+        _configuration = configuration;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -34,6 +38,19 @@ public class TmdbSyncWorker : BackgroundService
         {
             // Initial delay to let the app start up fully before running a heavy TMDB sync
             await Task.Delay(TimeSpan.FromSeconds(30), stoppingToken);
+
+            var importKey = _configuration["TmdbConfig:CatalogImportApiKey"];
+            if (!string.IsNullOrWhiteSpace(importKey))
+            {
+                try
+                {
+                    await ImportCatalogAsync(importKey, stoppingToken);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "TMDB catalog import failed.");
+                }
+            }
 
             while (!stoppingToken.IsCancellationRequested)
             {
@@ -75,6 +92,24 @@ public class TmdbSyncWorker : BackgroundService
 
             await Task.Delay(TimeSpan.FromSeconds(10), stoppingToken);
         }
+    }
+
+    private async Task ImportCatalogAsync(string apiKey, CancellationToken stoppingToken)
+    {
+        using var scope = _serviceProvider.CreateScope();
+        var services = scope.ServiceProvider;
+        // Keep the temporary key in the import scope so it cannot enable public sync endpoints.
+        services.GetRequiredService<IOptionsSnapshot<TmdbConfig>>().Value.ApiKey = apiKey;
+        var tmdbService = services.GetRequiredService<ITmdbService>();
+
+        _logger.LogInformation("Starting TMDB catalog import.");
+        await tmdbService.ISyncGenresAsync();
+        foreach (var category in new[] { "nowplaying", "upcoming", "popular" })
+        {
+            stoppingToken.ThrowIfCancellationRequested();
+            await tmdbService.SyncMovieAsync(category, pageLimit: 1);
+        }
+        _logger.LogInformation("TMDB catalog import completed.");
     }
 
     private async Task CleanupPendingBookings(AppDbContext dbContext)
