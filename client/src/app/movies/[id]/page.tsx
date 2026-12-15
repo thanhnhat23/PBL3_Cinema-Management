@@ -95,7 +95,7 @@ export default function MoviePage() {
                         {/* High-End Poster */}
                         <BlurFade delay={0.1}>
                             <div className="relative group mx-auto md:mx-0">
-                                <div className="absolute -inset-1 bg-gradient-to-r from-orange-600 to-amber-600 rounded-sm blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200" />
+                                <div className="absolute -inset-1 bg-primary rounded-sm blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200" />
                                 <Image 
                                     src={posterSrc || "/h.png"}
                                     alt="Poster"
@@ -148,7 +148,7 @@ export default function MoviePage() {
                                         disabled={selectedMovie?.status !== 0 && selectedMovie?.status !== 1}
                                         className={`px-8 md:px-10 py-3 md:py-4 rounded-full flex items-center justify-center gap-3 font-black uppercase tracking-widest transition-all shadow-2xl ${
                                             selectedMovie?.status === 0 || (selectedMovie?.status === 1 && OneDayLeftCurrentNow)
-                                                ? "bg-gradient-to-r from-orange-500 to-amber-600 text-white cursor-pointer hover:scale-105 hover:shadow-orange-500/40 active:scale-95 shadow-xl"
+                                                ? "bg-primary text-white cursor-pointer hover:scale-105 hover:shadow-orange-500/40 active:scale-95 shadow-xl"
                                                 : "bg-zinc-100 dark:bg-zinc-800 text-zinc-400 dark:text-zinc-500 cursor-not-allowed"
                                         }`}
                                         onClick={() => {

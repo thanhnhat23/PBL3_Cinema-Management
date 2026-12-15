@@ -1,7 +1,6 @@
 "use client";
 
 import { 
-    ChartColumnDecreasing, 
     Clapperboard,
     MessageCircle,
     Speech,
@@ -169,54 +168,44 @@ export const LayoutOverview = ({ selectValue }: { selectValue: string }) => {
     ]), [t, totalActors, totalGenres, totalMovies, totalReviews]);
 
     return (
-        <div className="flex flex-col gap-4">
-            <div className="relative overflow-hidden rounded-sm border border-zinc-100 dark:border-zinc-800 bg-sidebar p-8 shadow-sm">
-                <div className="absolute top-0 right-0 p-8 opacity-10 dark:opacity-20 pointer-events-none">
-                    <ChartColumnDecreasing size={120} />
-                </div>
-                <div className="relative z-10 flex flex-col gap-4">
-                    <div className="inline-flex items-center gap-2 w-fit rounded-full bg-zinc-100 dark:bg-zinc-800 px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400">
-                        <div className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
+        <div className="flex flex-col gap-5">
+            <div className="rounded-sm border border-border bg-secondary/40 p-6">
+                <div className="flex flex-col gap-2">
+                    <div className="inline-flex items-center gap-2 w-fit rounded-full bg-primary/10 border border-primary/20 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-primary">
+                        <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                         {t('common.management_system')}
                     </div>
-                    <div className="space-y-1">
-                        <h1 className="text-3xl font-black tracking-tight text-zinc-900 dark:text-zinc-50">
-                            {t('dashboard.overview_tab.title')}
-                        </h1>
-                        <p className="text-sm text-zinc-500 font-medium max-w-lg">
-                            {t('dashboard.overview_tab.desc')}
-                        </p>
-                    </div>
+                    <h1 className="text-2xl md:text-3xl font-black tracking-tight text-foreground">
+                        {t('dashboard.overview_tab.title')}
+                    </h1>
+                    <p className="text-sm text-muted-foreground max-w-xl">
+                        {t('dashboard.overview_tab.desc')}
+                    </p>
                 </div>
             </div>
             
-            <div className='grid lg:grid-cols-4 md:grid-cols-2 grid-cols-1 gap-2'>
+            <div className="grid lg:grid-cols-4 md:grid-cols-2 grid-cols-1 gap-4">
                 {metricCards.map((card) => {
                     const Icon = card.icon;
 
                     return (
-                        <div key={card.title} className='w-full shadow-md rounded-lg flex flex-col border-1 border-zinc-200 dark:border-zinc-800 bg-sidebar p-4'>
-                            <div className="flex justify-start gap-2 cursor-default">
-                                <div className='flex items-center justify-center gap-2'>
-                                    <Icon size={18} />
-                                    <p className='font-semibold text-xl '>{card.title}</p>
+                        <div key={card.title} className="w-full rounded-sm flex flex-col justify-between gap-4 border border-border bg-card p-5 hover:border-primary/40 transition-colors">
+                            <div className="flex items-center justify-between gap-2">
+                                <p className="font-bold text-sm uppercase tracking-wider text-muted-foreground">{card.title}</p>
+                                <div className="p-2 rounded-sm bg-primary/10 text-primary">
+                                    <Icon size={16} />
                                 </div>
                             </div>
 
-                            <div className="h-full flex items-center justify-center gap-2 cursor-default p-6">
-                                <div className='flex items-start justify-center gap-2'>
-                                    <NumberTicker
-                                        value={card.value}
-                                        className="text-6xl font-medium tracking-tighter whitespace-pre-wrap text-black dark:text-white"
-                                    />
-                                    <TrendingUp size={24} />
-                                </div>
+                            <div className="flex items-baseline gap-2">
+                                <NumberTicker
+                                    value={card.value}
+                                    className="text-4xl font-black tracking-tight tabular-nums text-foreground"
+                                />
+                                <TrendingUp size={16} className="text-emerald-500" />
                             </div>
 
-                            <div className="flex flex-col items-start justify-center gap-1 cursor-default">
-                                <p className='font-semibold'>{t('dashboard.overview_tab.metrics.stat_label', { item: card.title })} </p>
-                                <p className='text-sm text-gray-500'>{card.description}</p>
-                            </div>
+                            <p className="text-xs text-muted-foreground border-t border-border pt-3">{card.description}</p>
                         </div>
                     );
                 })}
@@ -239,11 +228,11 @@ export const LayoutOverview = ({ selectValue }: { selectValue: string }) => {
             </div>
 
             <div className='grid md:grid-cols-2 grid-cols-1 gap-4'>
-                <div className='rounded-xl flex flex-col justify-start border-1 border-zinc-200 dark:border-zinc-800 bg-sidebar overflow-hidden shadow-sm'>
+                <div className='rounded-sm flex flex-col justify-start border-1 border-zinc-200 dark:border-zinc-800 bg-sidebar overflow-hidden shadow-sm'>
                     <div className='w-full px-6 py-5 border-b-1 border-zinc-100 dark:border-zinc-800 flex items-center justify-between'>
                         <div className='flex flex-col gap-0.5'>
                             <h3 className='flex items-center gap-2 font-bold text-lg'>
-                                <div className='p-1.5 rounded-lg bg-red-500/10 text-red-500'>
+                                <div className='p-1.5 rounded-sm bg-red-500/10 text-red-500'>
                                     <ShieldUser size={18} />
                                 </div>
                                 {t('dashboard.overview_tab.admin_team.title')}
@@ -282,7 +271,7 @@ export const LayoutOverview = ({ selectValue }: { selectValue: string }) => {
                             return (
                                 <div 
                                     key={index} 
-                                    className='group w-full flex items-center justify-between gap-4 p-3 rounded-xl transition-all duration-200 hover:bg-neutral-50 dark:hover:bg-neutral-800/50 border-1 border-transparent hover:border-zinc-200 dark:hover:border-zinc-800'
+                                    className='group w-full flex items-center justify-between gap-4 p-3 rounded-sm transition-all duration-200 hover:bg-neutral-50 dark:hover:bg-neutral-800/50 border-1 border-transparent hover:border-zinc-200 dark:hover:border-zinc-800'
                                 >
                                     <div className='flex items-center gap-3'>
                                         <Link href={`/profile/${user.user_id}`} className='relative group/avatar'>
@@ -315,7 +304,7 @@ export const LayoutOverview = ({ selectValue }: { selectValue: string }) => {
                                         }`}>
                                             {getRoleLabel(user.role)}
                                         </span>
-                                        <Link href={`/profile/${user.user_id}`} className='p-2 rounded-lg opacity-0 group-hover:opacity-100 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-all cursor-pointer'>
+                                        <Link href={`/profile/${user.user_id}`} className='p-2 rounded-sm opacity-0 group-hover:opacity-100 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-all cursor-pointer'>
                                             <ChevronRight size={14} />
                                         </Link>
                                     </div>

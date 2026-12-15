@@ -61,7 +61,7 @@ export default function ActorsPage() {
                                 {t('actors.star_spotlight')}
                             </div>
                             <h1 className="text-5xl md:text-7xl font-black tracking-tighter text-zinc-900 dark:text-white uppercase drop-shadow-2xl">
-                                {t('actors.hero_title')} <span className="text-transparent bg-clip-text bg-linear-to-r from-fuchsia-400 to-purple-600">{t('actors.hero_subtitle')}</span>
+                                {t('actors.hero_title')} <span className="text-transparent bg-clip-text text-primary">{t('actors.hero_subtitle')}</span>
                             </h1>
                             <p className="text-zinc-500 font-medium max-w-2xl text-sm md:text-base leading-relaxed">
                                 {t('actors.hero_desc')}

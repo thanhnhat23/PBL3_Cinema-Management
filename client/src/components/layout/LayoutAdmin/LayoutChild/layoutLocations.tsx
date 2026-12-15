@@ -83,7 +83,7 @@ export default function LayoutLocations() {
             case "city":
                 return (
                     <div className="flex items-center gap-2">
-                        <div className="p-1.5 bg-blue-50 dark:bg-blue-900/20 rounded-md text-blue-600 dark:text-blue-400">
+                        <div className="p-1.5 bg-blue-50 dark:bg-blue-900/20 rounded-sm text-blue-600 dark:text-blue-400">
                             <MapPin size={14} />
                         </div>
                         <span className="font-semibold">{location.city}</span>

@@ -1,5 +1,6 @@
 using CinemaAPI.Models;
 using CinemaAPI.Models.DTOs;
+using CinemaAPI.Services.Implementations;
 using CinemaAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,10 +11,18 @@ namespace CinemaAPI.Controllers
     public class tmdbController : ControllerBase
     {
         private readonly ITmdbService _tmdbService;
+        private readonly SyncLogTracker _syncLogTracker;
 
-        public tmdbController(ITmdbService tmdbService)
+        public tmdbController(ITmdbService tmdbService, SyncLogTracker syncLogTracker)
         {
             _tmdbService = tmdbService;
+            _syncLogTracker = syncLogTracker;
+        }
+
+        [HttpGet("sync-logs/{taskKey}")]
+        public IActionResult GetSyncLogs([FromRoute] string taskKey, [FromQuery] long afterId = 0)
+        {
+            return Ok(_syncLogTracker.GetLogs(taskKey, afterId));
         }
 
         [HttpPost("sync-genres")]
@@ -31,7 +40,7 @@ namespace CinemaAPI.Controllers
         }
 
         [HttpPost("sync-movies/{type}")]
-        public async Task<IActionResult> SyncMovie(CancellationToken ct, [FromQuery] string type = "nowplaying")
+        public async Task<IActionResult> SyncMovie([FromRoute] string type, CancellationToken ct)
         {
             if (type != "nowplaying" && type != "upcoming" && type != "popular")
             {
@@ -40,11 +49,17 @@ namespace CinemaAPI.Controllers
 
             try
             {
-                await _tmdbService.SyncMovieAsync(type);
-                return Ok("Movies synchronized successfully.");
+                await _tmdbService.SyncMovieAsync(type, ct);
+                return Ok($"Movies ({type}) synchronized successfully.");
+            }
+            catch (OperationCanceledException)
+            {
+                _syncLogTracker.Append(type, "warn", $"Server received cancellation for '{type}' sync.");
+                return StatusCode(499, $"Sync '{type}' was cancelled.");
             }
             catch (Exception ex)
             {
+                _syncLogTracker.Append(type, "error", $"Fatal error: {ex.Message}");
                 return StatusCode(500, $"An error occurred in tmdbController.SyncMovie: {ex.Message}");
             }
         }
@@ -54,11 +69,17 @@ namespace CinemaAPI.Controllers
         {
             try
             {
-                await _tmdbService.SyncReviewsAsync();
+                await _tmdbService.SyncReviewsAsync(ct);
                 return Ok("Reviews synchronized successfully.");
+            }
+            catch (OperationCanceledException)
+            {
+                _syncLogTracker.Append("review", "warn", "Server received cancellation for review sync.");
+                return StatusCode(499, "Review sync was cancelled.");
             }
             catch (Exception ex)
             {
+                _syncLogTracker.Append("review", "error", $"Fatal error: {ex.Message}");
                 return StatusCode(500, $"An error occurred in tmdbController.SyncReviews: {ex.Message}");
             }
         }
@@ -68,11 +89,17 @@ namespace CinemaAPI.Controllers
         {
             try
             {
-                await _tmdbService.UpdateMovieStatusesAsync();
+                await _tmdbService.UpdateMovieStatusesAsync(ct);
                 return Ok("Movie statuses updated successfully.");
+            }
+            catch (OperationCanceledException)
+            {
+                _syncLogTracker.Append("status", "warn", "Server received cancellation for status sync.");
+                return StatusCode(499, "Status sync was cancelled.");
             }
             catch (Exception ex)
             {
+                _syncLogTracker.Append("status", "error", $"Fatal error: {ex.Message}");
                 return StatusCode(500, $"An error occurred in tmdbController.SyncUpdateStatus: {ex.Message}");
             }
         }

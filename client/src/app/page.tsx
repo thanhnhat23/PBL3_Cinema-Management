@@ -16,8 +16,6 @@ import { TrendingUpIcon } from "../components/icons/trending-up";
 import { FlameIcon, type FlameIconHandle } from "../components/icons/flame";
 import { useMovieStore } from "@/stores/useMovieStore";
 import CardSkeleton from "@/components/skeletons/cardMovie";
-import { SparklesText } from "@/components/ui/texts/sparkles-text";
-import { AuroraText } from "@/components/ui/texts/aurora-text";
 import { _axios } from "@/lib/axios";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -280,35 +278,34 @@ function Home() {
                 </section>
 
                 {/* --- Interactive Feature Banner --- */}
-                <section className="relative w-full py-20 flex flex-col items-center justify-center overflow-hidden bg-zinc-950 border-t-1 border-b-1 border-zinc-200/50 dark:border-white/5">
-                    <div className="absolute inset-0 z-0">
+                <section className="relative w-full py-20 flex flex-col items-center justify-center overflow-hidden bg-secondary/50 dark:bg-zinc-950 border-t border-b border-border">
+                    <div className="absolute inset-0 z-0 opacity-60 dark:opacity-100">
                         <Meteors number={20} />
-                        <div className="absolute inset-0 bg-linear-to-b from-zinc-950 via-transparent to-zinc-950" />
                     </div>
 
                     <div className="max-w-7xl w-full px-6 grid md:grid-cols-2 items-center gap-12 relative z-10">
                         <div className="flex justify-center md:justify-start">
-                            <div className="w-64 lg:w-72 drop-shadow-[0_0_50px_rgba(245,158,11,0.2)]">
+                            <div className="w-64 lg:w-72">
                                 <Iphone src="/banner.png" />
                             </div>
                         </div>
 
                         <div className="flex flex-col items-center md:items-start text-center md:text-left gap-8">
                             <div className="space-y-4">
-                                <h2 className="font-black text-white leading-tight">
-                                    <SparklesText>{t('home.banner.book_online')}</SparklesText>
-                                    <span className="block mt-2">
-                                        <AuroraText>{t('home.banner.no_delay')}</AuroraText>
+                                <h2 className="text-4xl md:text-6xl font-black text-foreground leading-tight tracking-tight">
+                                    <span>{t('home.banner.book_online')}</span>
+                                    <span className="block mt-2 text-primary">
+                                        {t('home.banner.no_delay')}
                                     </span>
                                 </h2>
-                                <p className="text-lg text-white/60 font-medium max-w-xl">
+                                <p className="text-lg text-muted-foreground font-medium max-w-xl">
                                     {t('home.banner.desc')}
                                 </p>
                             </div>
                             
                             <Button 
                                 size="lg" 
-                                className="bg-amber-500 text-white font-black px-10 h-10 text-lg hover:bg-amber-600 transition-all shadow-[0_0_30px_rgba(245,158,11,0.3)] rounded-full cursor-pointer"
+                                className="bg-primary text-primary-foreground font-black px-10 h-11 text-base hover:bg-primary/90 transition-colors rounded-sm cursor-pointer"
                                 onClick={() => {
                                     if (!authUser) {
                                         setOpenDialog('signin');

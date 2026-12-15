@@ -40,6 +40,7 @@ import { useAuthStore } from '@/stores/useAuthStore';
 import { Dropdown, DropdownItem, DropdownMenu, DropdownTrigger, Breadcrumbs, BreadcrumbItem, Selection, Chip } from '@heroui/react';
 import { ThemeToggler } from '@/components/ui/effects/themeToggler';
 import { useLayoutStore, type LayoutKey } from '@/stores/useLayoutStore';
+import { useSyncDateStore } from '@/stores/useSyncDataStore';
 import { LayoutAdmin } from '@/components/layout/layoutAdmin';
 import Link from 'next/link';
 import { useTranslation } from "react-i18next";
@@ -98,6 +99,20 @@ export default function Dashboard() {
     const currentLang = (i18n.language || 'vi').startsWith('ja') ? 'ja' : (i18n.language || 'vi').startsWith('en') ? 'en' : 'vi';
 
     const { openLayout, setOpenLayout } = useLayoutStore();
+    const {
+        isSyncingUpcomingMovie,
+        isSyncingNowPlayingMovie,
+        isSyncingPopularMovie,
+        isSyncingReviewMovie,
+        isSyncingStatusMovie,
+    } = useSyncDateStore();
+    const activeSyncCount = [
+        isSyncingUpcomingMovie,
+        isSyncingNowPlayingMovie,
+        isSyncingPopularMovie,
+        isSyncingReviewMovie,
+        isSyncingStatusMovie,
+    ].filter(Boolean).length;
     const menuButtonRefs = useRef<Partial<Record<LayoutKey, HTMLButtonElement | null>>>({});
 
     const [selectedKeys, setSelectedKeys] = useState<Selection>(new Set(["default"]) as Selection);
@@ -160,22 +175,22 @@ export default function Dashboard() {
         <SidebarProvider>
             <Sidebar
                 collapsible="icon"
-                className="border-r border-zinc-200/50 dark:border-white/5 bg-white/50 dark:bg-zinc-950/50 backdrop-blur-xl transition-all duration-500"
+                className="border-r border-border bg-sidebar transition-colors"
             >
-                <SidebarHeader>
+                <SidebarHeader className="border-b border-border px-2 py-3">
                     <SidebarMenu>
                         <SidebarMenuItem>
-                            <SidebarMenuButton size="lg" className='group hover:bg-zinc-100 dark:hover:bg-white/5 transition-all duration-300 rounded-sm'>
-                                <Link href={"/"} className='w-full flex'>
-                                    <div className="flex aspect-square size-11 items-center justify-center">
-                                        <Image src="/logo.png" alt="Logo" width={40} height={40} />
+                            <SidebarMenuButton size="lg" className="group hover:bg-secondary transition-colors rounded-sm">
+                                <Link href={"/"} className="w-full flex items-center">
+                                    <div className="flex aspect-square size-9 items-center justify-center rounded-sm bg-secondary border border-border">
+                                        <Image src="/logo.png" alt="Logo" width={28} height={28} />
                                     </div>
 
-                                    <div className="grid flex-1 text-left text-sm leading-tight ml-2">
-                                        <span className="font-black tracking-tighter text-lg text-zinc-900 dark:text-white uppercase italic">
+                                    <div className="grid flex-1 text-left text-sm leading-tight ml-2.5">
+                                        <span className="font-black tracking-tight text-base text-foreground uppercase">
                                             MilkyWayyy
                                         </span>
-                                        <span className="font-bold text-[10px] tracking-[0.3em] text-amber-500 uppercase opacity-80">
+                                        <span className="font-bold text-[10px] tracking-[0.2em] text-primary uppercase">
                                             {t('dashboard.admin_panel')}
                                         </span>
                                     </div>
@@ -185,10 +200,9 @@ export default function Dashboard() {
                     </SidebarMenu>
                 </SidebarHeader>
 
-                <SidebarContent>
+                <SidebarContent className="px-2 py-3">
                     <SidebarGroup>
-                        <SidebarGroupLabel className='px-2 mb-2 text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 dark:text-zinc-500 flex items-center gap-2'>
-                            <div className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                        <SidebarGroupLabel className="px-2 mb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
                             {t('dashboard.overview')}
                         </SidebarGroupLabel>
                         <SidebarMenu className="gap-1">
@@ -196,24 +210,22 @@ export default function Dashboard() {
                                 <SidebarMenuButton
                                     ref={(el) => { menuButtonRefs.current['stats'] = el; }}
                                     className={cn(
-                                        "h-11 px-3 rounded-sm transition-all duration-300 font-bold text-sm",
+                                        "h-10 px-3 rounded-sm transition-colors font-semibold text-sm border",
                                         openLayout === 'stats'
-                                            ? "bg-amber-500/10 text-amber-600 dark:text-amber-500 shadow-sm shadow-amber-500/5"
-                                            : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/5"
+                                            ? "bg-primary text-primary-foreground border-primary hover:bg-primary/90 hover:text-primary-foreground"
+                                            : "border-transparent text-muted-foreground hover:bg-secondary hover:text-foreground"
                                     )}
                                     onClick={() => handleSetLayout('stats')}
                                 >
-                                    <ChartColumnDecreasing className={cn("size-2", openLayout === 'stats' && "animate-pulse")} />
-                                    <span className="text-sm">{t('dashboard.stats_overview')}</span>
-                                    {openLayout === 'stats' && <div className="ml-auto w-1 h-4 rounded-full bg-amber-500" />}
+                                    <ChartColumnDecreasing size={17} />
+                                    <span>{t('dashboard.stats_overview')}</span>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
                         </SidebarMenu>
                     </SidebarGroup>
 
                     <SidebarGroup>
-                        <SidebarGroupLabel className='px-2 mb-2 text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 dark:text-zinc-500 flex items-center gap-2'>
-                            <div className="w-1.5 h-1.5 rounded-full bg-orange-500" />
+                        <SidebarGroupLabel className="px-2 mb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
                             {t('dashboard.system_management')}
                         </SidebarGroupLabel>
                         <SidebarMenu className="gap-1">
@@ -224,18 +236,15 @@ export default function Dashboard() {
                                         <SidebarMenuButton
                                             ref={(el) => { menuButtonRefs.current[ManagementLayoutMap[item]] = el; }}
                                             className={cn(
-                                                "h-11 px-3 rounded-sm transition-all duration-300 font-bold text-sm",
+                                                "h-10 px-3 rounded-sm transition-colors font-semibold text-sm border",
                                                 isActive
-                                                    ? "bg-amber-500/10 text-amber-600 dark:text-amber-500 shadow-sm shadow-amber-500/5"
-                                                    : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/5"
+                                                    ? "bg-primary text-primary-foreground border-primary hover:bg-primary/90 hover:text-primary-foreground"
+                                                    : "border-transparent text-muted-foreground hover:bg-secondary hover:text-foreground"
                                             )}
                                             onClick={() => handleSetLayout(ManagementLayoutMap[item])}
                                         >
-                                            <div className={cn("transition-transform duration-300", isActive && "scale-110")}>
-                                                {Icon[item]}
-                                            </div>
+                                            {Icon[item]}
                                             <span>{t(`dashboard.management.${item}`)}</span>
-                                            {isActive && <div className="ml-auto w-1 h-4 rounded-full bg-amber-500" />}
                                         </SidebarMenuButton>
                                     </SidebarMenuItem>
                                 );
@@ -244,34 +253,42 @@ export default function Dashboard() {
                     </SidebarGroup>
 
                     <SidebarGroup>
-                        <SidebarGroupLabel className='px-2 mb-2 text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 dark:text-zinc-500 flex items-center gap-2'>
-                            <div className="w-1.5 h-1.5 rounded-full bg-zinc-400" />
+                        <SidebarGroupLabel className="px-2 mb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
                             {t('dashboard.config_data')}
                         </SidebarGroupLabel>
                         <SidebarMenu className="gap-1">
                             {[
-                                { key: 'users', icon: <User size={18} />, label: t('dashboard.management.users') },
-                                { key: 'sync', icon: <Database size={18} />, label: t('dashboard.management.sync') },
-                                { key: 'revenue', icon: <ChartColumnDecreasing size={18} />, label: t('dashboard.management.revenue') }
+                                { key: 'users', icon: <User size={17} />, label: t('dashboard.management.users') },
+                                { key: 'sync', icon: <Database size={17} />, label: t('dashboard.management.sync') },
+                                { key: 'revenue', icon: <ChartColumnDecreasing size={17} />, label: t('dashboard.management.revenue') }
                             ].map((item) => {
                                 const isActive = openLayout === item.key;
+                                const showSyncBadge = item.key === 'sync' && activeSyncCount > 0;
                                 return (
                                     <SidebarMenuItem key={item.key}>
                                         <SidebarMenuButton
                                             ref={(el) => { menuButtonRefs.current[item.key as LayoutKey] = el; }}
                                             className={cn(
-                                                "h-11 px-3 rounded-sm transition-all duration-300 font-bold text-sm",
+                                                "h-10 px-3 rounded-sm transition-colors font-semibold text-sm border",
                                                 isActive
-                                                    ? "bg-amber-500/10 text-amber-600 dark:text-amber-500 shadow-sm shadow-amber-500/5"
-                                                    : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/5"
+                                                    ? "bg-primary text-primary-foreground border-primary hover:bg-primary/90 hover:text-primary-foreground"
+                                                    : "border-transparent text-muted-foreground hover:bg-secondary hover:text-foreground"
                                             )}
                                             onClick={() => handleSetLayout(item.key as LayoutKey)}
                                         >
-                                            <div className={cn("transition-transform duration-300", isActive && "scale-110")}>
-                                                {item.icon}
-                                            </div>
+                                            {item.icon}
                                             <span>{item.label}</span>
-                                            {isActive && <div className="ml-auto w-1 h-4 rounded-full bg-amber-500" />}
+                                            {showSyncBadge && (
+                                                <span className={cn(
+                                                    "ml-auto inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-full",
+                                                    isActive
+                                                        ? "bg-zinc-950/20 text-primary-foreground"
+                                                        : "bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                                                )}>
+                                                    <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
+                                                    {activeSyncCount}
+                                                </span>
+                                            )}
                                         </SidebarMenuButton>
                                     </SidebarMenuItem>
                                 );
@@ -280,13 +297,12 @@ export default function Dashboard() {
                     </SidebarGroup>
 
                     <SidebarGroup>
-                        <SidebarGroupLabel className='px-2 mb-2 text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 dark:text-zinc-500 flex items-center gap-2'>
-                            <div className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                        <SidebarGroupLabel className="px-2 mb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
                             {t('dashboard.other')}
                         </SidebarGroupLabel>
                         <SidebarMenu className="gap-1">
                             {[
-                                { key: 'trash', icon: <Trash2 size={18} />, label: t('dashboard.management.trash') }
+                                { key: 'trash', icon: <Trash2 size={17} />, label: t('dashboard.management.trash') }
                             ].map((item) => {
                                 const isActive = openLayout === item.key;
                                 return (
@@ -294,18 +310,15 @@ export default function Dashboard() {
                                         <SidebarMenuButton
                                             ref={(el) => { menuButtonRefs.current[item.key as LayoutKey] = el; }}
                                             className={cn(
-                                                "h-11 px-3 rounded-sm transition-all duration-300 font-bold text-sm",
+                                                "h-10 px-3 rounded-sm transition-colors font-semibold text-sm border",
                                                 isActive
-                                                    ? "bg-amber-500/10 text-amber-600 dark:text-amber-500 shadow-sm shadow-amber-500/5"
-                                                    : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/5"
+                                                    ? "bg-primary text-primary-foreground border-primary hover:bg-primary/90 hover:text-primary-foreground"
+                                                    : "border-transparent text-muted-foreground hover:bg-secondary hover:text-foreground"
                                             )}
                                             onClick={() => handleSetLayout(item.key as LayoutKey)}
                                         >
-                                            <div className={cn("transition-transform duration-300", isActive && "scale-110")}>
-                                                {item.icon}
-                                            </div>
+                                            {item.icon}
                                             <span>{item.label}</span>
-                                            {isActive && <div className="ml-auto w-1 h-4 rounded-full bg-amber-500" />}
                                         </SidebarMenuButton>
                                     </SidebarMenuItem>
                                 );
@@ -314,7 +327,7 @@ export default function Dashboard() {
                     </SidebarGroup>
                 </SidebarContent>
 
-                <SidebarFooter className="p-4 border-t border-zinc-200/50 dark:border-white/5">
+                <SidebarFooter className="p-3 border-t border-border">
                     <SidebarMenu>
                         <SidebarMenuItem>
                             <Dropdown>
@@ -383,25 +396,25 @@ export default function Dashboard() {
                 </SidebarFooter>
             </Sidebar>
 
-            <SidebarInset className="bg-zinc-50/50 dark:bg-zinc-950/50">
-                <header className="flex h-20 shrink-0 items-center transition-all duration-300">
-                    <div className="flex items-center justify-between gap-4 px-6 w-full">
-                        <div className='flex items-center gap-2 sm:gap-4'>
-                            <div className="flex items-center gap-2 p-1 bg-sidebar rounded-sm shadow-sm border border-zinc-200/50 dark:border-white/5">
-                                <SidebarTrigger className="hover:bg-zinc-100 dark:hover:bg-white/5 transition-colors" />
+            <SidebarInset className="bg-background">
+                <header className="flex h-16 shrink-0 items-center border-b border-border bg-card">
+                    <div className="flex items-center justify-between gap-4 px-5 w-full">
+                        <div className="flex items-center gap-3">
+                            <div className="flex items-center p-1 bg-secondary rounded-sm border border-border">
+                                <SidebarTrigger className="hover:bg-background rounded-sm transition-colors" />
                             </div>
 
-                            <div className="hidden sm:flex gap-0.5">
-                                <Breadcrumbs size='lg' isDisabled className="flex opacity-60">
+                            <div className="hidden sm:flex items-center">
+                                <Breadcrumbs size="md" isDisabled className="flex opacity-75">
                                     <BreadcrumbItem>{t('navbar.dashboard')}</BreadcrumbItem>
                                     <BreadcrumbItem>{t(`dashboard.management.${openLayout}`)}</BreadcrumbItem>
                                 </Breadcrumbs>
                             </div>
                         </div>
 
-                        <div className="flex items-center gap-2 sm:gap-3">
-                            <div className="flex items-center gap-1 sm:gap-2 p-1 sm:p-1.5 bg-sidebar rounded-sm shadow-sm border border-zinc-200/50 dark:border-white/5">
-                                <Dropdown placement="bottom-end" className="bg-white/80 dark:bg-zinc-950/80 backdrop-blur-2xl border border-zinc-200 dark:border-white/10 rounded-xl shadow-2xl min-w-48">
+                        <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-1 p-1 bg-secondary rounded-sm border border-border">
+                                <Dropdown placement="bottom-end" className="bg-white/80 dark:bg-zinc-950/80 backdrop-blur-2xl border border-zinc-200 dark:border-white/10 rounded-sm shadow-2xl min-w-48">
                                     <DropdownTrigger>
                                         <button className="flex items-center gap-2 sm:gap-3 px-2 sm:px-4 py-2 hover:bg-zinc-50 dark:hover:bg-white/5 rounded-sm transition-all group">
                                             <div className="flex items-center gap-2 border-r border-zinc-200 dark:border-white/10 pr-2 sm:pr-3">
@@ -428,7 +441,7 @@ export default function Dashboard() {
                                             key="vi"
                                             textValue="Vietnamese"
                                             startContent={<span className="text-md">🇻🇳</span>}
-                                            className={cn(DROPDOWN_ITEM_CLASS, "rounded-lg py-3")}
+                                            className={cn(DROPDOWN_ITEM_CLASS, "rounded-sm py-3")}
                                             description="Tiếng Việt"
                                         >
                                             <div className="flex items-center justify-between w-full">
@@ -441,7 +454,7 @@ export default function Dashboard() {
                                             key="ja"
                                             textValue="Japanese"
                                             startContent={<span className="text-md">🇯🇵</span>}
-                                            className={cn(DROPDOWN_ITEM_CLASS, "rounded-lg py-3")}
+                                            className={cn(DROPDOWN_ITEM_CLASS, "rounded-sm py-3")}
                                             description="日本語"
                                         >
                                             <div className="flex items-center justify-between w-full">
@@ -454,7 +467,7 @@ export default function Dashboard() {
                                             key="en"
                                             textValue="English"
                                             startContent={<span className="text-md">🇺🇸</span>}
-                                            className={cn(DROPDOWN_ITEM_CLASS, "rounded-lg py-3")}
+                                            className={cn(DROPDOWN_ITEM_CLASS, "rounded-sm py-3")}
                                             description="English"
                                         >
                                             <div className="flex items-center justify-between w-full">
@@ -505,7 +518,7 @@ export default function Dashboard() {
                                 <div className="w-px h-6 bg-zinc-200 dark:bg-white/10 mx-0.5 sm:mx-1" />
 
                                 <button
-                                    className="p-1.5 sm:p-2 hover:bg-zinc-50 dark:hover:bg-white/5 rounded-xl transition-all group"
+                                    className="p-1.5 sm:p-2 hover:bg-zinc-50 dark:hover:bg-white/5 rounded-sm transition-all group"
                                     onClick={handleThemeToggle}
                                     title={isDark ? t('dashboard.switch_light') : t('dashboard.switch_dark')}
                                 >
@@ -520,13 +533,9 @@ export default function Dashboard() {
                     </div>
                 </header>
 
-                <main className="flex-1 overflow-auto p-6 pt-0">
-                    <div className="h-full rounded-sm bg-white dark:bg-zinc-900/40 border border-zinc-200/50 dark:border-white/5 shadow-2xl shadow-zinc-200/20 dark:shadow-none overflow-hidden relative group">
-                        {/* Background Decor */}
-                        <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500/5 blur-[100px] -mr-48 -mt-48 pointer-events-none" />
-                        <div className="absolute bottom-0 left-0 w-96 h-96 bg-orange-500/5 blur-[100px] -ml-48 -mb-48 pointer-events-none" />
-
-                        <div className="relative z-10 h-full overflow-auto">
+                <main className="flex-1 overflow-auto p-5">
+                    <div className="h-full rounded-sm bg-card border border-border overflow-hidden">
+                        <div className="h-full overflow-auto">
                             <LayoutAdmin openLayout={openLayout ?? "stats"} selectValue={selectedValue} />
                         </div>
                     </div>

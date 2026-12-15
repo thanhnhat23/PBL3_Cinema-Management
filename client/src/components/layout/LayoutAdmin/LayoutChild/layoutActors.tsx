@@ -158,7 +158,7 @@ export default function LayoutActors() {
             case "name":
                 return (
                     <div className="flex items-center gap-3">
-                        <div className="shrink-0 w-10 h-10 relative rounded-md overflow-hidden border border-zinc-100 dark:border-white/5 shadow-sm">
+                        <div className="shrink-0 w-10 h-10 relative rounded-sm overflow-hidden border border-zinc-100 dark:border-white/5 shadow-sm">
                             <Image
                                 src={getAvatarSrc(actor.profile_path)}
                                 alt={actor.name}

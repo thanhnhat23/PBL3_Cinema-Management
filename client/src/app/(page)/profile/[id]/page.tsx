@@ -89,7 +89,7 @@ export default function ProfilePage() {
                     <div className="lg:col-span-1 flex flex-col gap-6">
                         <div className="bg-white dark:bg-zinc-900/50 backdrop-blur-2xl rounded-sm p-8 shadow-2xl border border-white/20 dark:border-white/5 flex flex-col items-center">
                             <div className="relative group mb-6">
-                                <div className="absolute -inset-1 bg-linear-to-r from-orange-500 to-amber-500 rounded-full blur opacity-25 group-hover:opacity-50 transition duration-1000" />
+                                <div className="absolute -inset-1 bg-primary rounded-full blur opacity-25 group-hover:opacity-50 transition duration-1000" />
                                 <AvatarElement 
                                     user={user} 
                                     width="w-28" 

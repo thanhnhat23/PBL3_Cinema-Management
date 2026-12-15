@@ -17,7 +17,7 @@ import {
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  `inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium 
+  `inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm text-sm font-medium 
   transition-[box-shadow,_color,_background-color,_border-color,_outline-color,_text-decoration-color,_fill,_stroke]
   disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4
   shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 
@@ -36,8 +36,8 @@ const buttonVariants = cva(
       },
       size: {
         default: 'h-9 px-4 py-2 has-[>svg]:px-3',
-        sm: 'h-8 rounded-md gap-1.5 px-3 has-[>svg]:px-2.5',
-        lg: 'h-10 rounded-md px-6 has-[>svg]:px-4',
+        sm: 'h-8 rounded-sm gap-1.5 px-3 has-[>svg]:px-2.5',
+        lg: 'h-10 rounded-sm px-6 has-[>svg]:px-4',
       },
     },
     defaultVariants: {

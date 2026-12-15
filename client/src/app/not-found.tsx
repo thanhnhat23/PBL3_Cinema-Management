@@ -60,7 +60,7 @@ export default function NotFound() {
               as={Link}
               href="/"
               size="lg"
-              className="w-full sm:w-auto h-14 px-6 rounded-sm bg-linear-to-r from-amber-500 to-orange-600 text-white font-bold text-sm uppercase tracking-widest shadow-[0_10px_30px_rgba(245,158,11,0.4)] hover:shadow-[0_15px_40px_rgba(245,158,11,0.5)] transition-all duration-300 hover:-translate-y-1 active:translate-y-0"
+              className="w-full sm:w-auto h-14 px-6 rounded-sm bg-primary text-white font-bold text-sm uppercase tracking-widest shadow-[0_10px_30px_rgba(245,158,11,0.4)] hover:shadow-[0_15px_40px_rgba(245,158,11,0.5)] transition-all duration-300 hover:-translate-y-1 active:translate-y-0"
               startContent={<Home size={18} />}
             >
               {t('not_found.back_home')}

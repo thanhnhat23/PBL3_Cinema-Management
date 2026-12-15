@@ -59,7 +59,7 @@ export default function ReviewPage() {
                                 {t('reviews_page.audience_insights')}
                             </div>
                             <h1 className="text-5xl md:text-6xl font-black tracking-tighter dark:text-white text-black uppercase drop-shadow-2xl">
-                                {t('reviews_page.hero_title')} <span className="text-transparent bg-clip-text bg-linear-to-r from-yellow-400 to-amber-600">{t('reviews_page.hero_subtitle')}</span>
+                                {t('reviews_page.hero_title')} <span className="text-primary">{t('reviews_page.hero_subtitle')}</span>
                             </h1>
                             <p className="text-zinc-500 font-medium max-w-2xl text-sm md:text-base leading-relaxed">
                                 {t('reviews_page.hero_desc')}

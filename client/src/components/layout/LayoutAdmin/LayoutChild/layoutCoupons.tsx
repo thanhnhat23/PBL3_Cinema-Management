@@ -179,7 +179,7 @@ export default function LayoutCoupons() {
             case "code":
                 return (
                     <div className="flex items-center gap-2">
-                        <div className="p-1.5 bg-zinc-100 dark:bg-zinc-800 rounded-md text-zinc-500">
+                        <div className="p-1.5 bg-zinc-100 dark:bg-zinc-800 rounded-sm text-zinc-500">
                             <Ticket size={14} />
                         </div>
                         <span className="font-bold tracking-tight text-blue-600 dark:text-blue-400">{coupon.code}</span>

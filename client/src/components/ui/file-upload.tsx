@@ -83,7 +83,7 @@ export const FileUpload = ({
                 key="file-0"
                 layoutId="file-upload"
                 className={cn(
-                  "relative z-40 mx-auto flex w-full flex-col items-center justify-center overflow-hidden rounded-md bg-black/90 p-4 md:h-24 dark:bg-white/90",
+                  "relative z-40 mx-auto flex w-full flex-col items-center justify-center overflow-hidden rounded-sm bg-black/90 p-4 md:h-24 dark:bg-white/90",
                   "shadow-sm",
                 )}
               >
@@ -112,7 +112,7 @@ export const FileUpload = ({
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     layout
-                    className="rounded-md bg-neutral-500 px-2 py-0.5 dark:bg-neutral-50"
+                    className="rounded-sm bg-neutral-500 px-2 py-0.5 dark:bg-neutral-50"
                   >
                     {file.type}
                   </motion.p>
@@ -139,7 +139,7 @@ export const FileUpload = ({
                   damping: 20,
                 }}
                 className={cn(
-                  "relative z-40 mx-auto mt-2 flex h-10 w-full max-w-32 items-center justify-center rounded-md bg-black group-hover/file:shadow-2xl dark:bg-white",
+                  "relative z-40 mx-auto mt-2 flex h-10 w-full max-w-32 items-center justify-center rounded-sm bg-black group-hover/file:shadow-2xl dark:bg-white",
                   "shadow-[0px_10px_50px_rgba(0,0,0,0.1)]",
                 )}
               >
@@ -161,7 +161,7 @@ export const FileUpload = ({
             {!file && (
               <motion.div
                 variants={secondaryVariant}
-                className="absolute inset-0 z-30 mx-auto mt-2 flex h-10 w-full max-w-32 items-center justify-center rounded-md border border-dashed border-fuchsia-400 bg-transparent opacity-0"
+                className="absolute inset-0 z-30 mx-auto mt-2 flex h-10 w-full max-w-32 items-center justify-center rounded-sm border border-dashed border-fuchsia-400 bg-transparent opacity-0"
               ></motion.div>
             )}
 

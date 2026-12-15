@@ -704,7 +704,54 @@
     },
     "statistics_tab": {
       "title": "収益統計",
-      "desc": "チケット販売データ、フードサービス収益を分析し、シネマコンプレックスの財務成長を追跡します。"
+      "desc": "チケット販売データ、フードサービス収益を分析し、シネマコンプレックスの財務成長を追跡します。",
+      "refresh": "更新",
+      "ranges": {
+        "all": "全期間",
+        "7d": "7日間",
+        "30d": "30日間",
+        "year": "今年"
+      },
+      "kpi": {
+        "total_revenue": "総収益",
+        "total_revenue_sub": "決済済み注文の合計",
+        "paid_orders": "決済済み注文",
+        "conversion_rate": "決済率",
+        "tickets_sold": "販売チケット数",
+        "tickets_sold_sub": "確定済み座席の合計",
+        "avg_order": "平均注文額",
+        "total_discount": "総割引額"
+      },
+      "charts": {
+        "revenue_trend": "期間別収益推移",
+        "revenue_trend_sub": "期間ごとの純収益（VND）",
+        "order_status": "注文ステータス内訳",
+        "order_status_sub": "決済済み・保留中・キャンセルの割合",
+        "payment_methods": "決済方法",
+        "revenue_label": "収益",
+        "orders_label": "件",
+        "no_data": "この期間の収益データはありません。"
+      },
+      "tables": {
+        "top_movies": "収益トップ映画",
+        "top_cinemas": "劇場別収益",
+        "recent_transactions": "最近の取引",
+        "movie": "映画",
+        "cinema": "劇場",
+        "tickets": "枚数",
+        "revenue": "収益",
+        "customer": "顧客",
+        "payment": "決済",
+        "status": "ステータス",
+        "date": "日時",
+        "unknown": "不明"
+      },
+      "status": {
+        "paid": "決済済み",
+        "pending": "保留中",
+        "cancelled": "キャンセル",
+        "failed": "失敗"
+      }
     },
     "data_table": {
       "add_new": "新規追加",
@@ -1171,6 +1218,23 @@
   "sync_tab": {
     "title": "データ同期",
     "desc": "TMDBから内部システムへのデータフロー管理。",
+    "console": {
+      "title": "同期コンソール",
+      "all_tabs": "全タブ表示",
+      "active_logged": "実行中・ログあり",
+      "copy": "コピー",
+      "copied": "コピー済み",
+      "clear": "クリア",
+      "stop": "停止",
+      "stop_all": "すべて停止",
+      "running": "実行中",
+      "logs": "件のログ",
+      "empty_title": "ログはまだありません:",
+      "empty_hint": "各同期カードの再生ボタンを押すと、タスクは独立して実行されログがここに保持されます。",
+      "done": "完了",
+      "error": "エラー",
+      "stopped": "停止済み"
+    },
     "tasks": {
       "upcoming": {
         "name": "公開予定作品",

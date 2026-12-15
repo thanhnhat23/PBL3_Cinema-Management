@@ -567,7 +567,7 @@ export default function BookingPage() {
         <div className="md:w-96 space-y-6">
           <div className="sticky top-28 space-y-6">
             <div className="relative group overflow-hidden bg-white dark:bg-zinc-900/50 backdrop-blur-xl border border-zinc-200 dark:border-white/10 rounded-sm shadow-2xl">
-              <div className="absolute top-0 left-0 w-full h-1.5 bg-linear-to-r from-amber-500 to-orange-600" />
+              <div className="absolute top-0 left-0 w-full h-1.5 bg-primary" />
 
               <div className="p-6 space-y-6">
                 <div className="flex gap-6">
@@ -617,7 +617,7 @@ export default function BookingPage() {
                     <p className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400">{t('booking.sidebar.selected_seats')}</p>
                     <div className="flex flex-wrap gap-2">
                       {selection.selectedSeats.map(seat => (
-                        <span key={seat} className="px-3 py-1 rounded-md bg-amber-500/10 text-amber-500 text-xs font-black border border-amber-500/20 shadow-sm">
+                        <span key={seat} className="px-3 py-1 rounded-sm bg-amber-500/10 text-amber-500 text-xs font-black border border-amber-500/20 shadow-sm">
                           {seat}
                         </span>
                       ))}
@@ -672,7 +672,7 @@ export default function BookingPage() {
                 className={cn(
                   "flex gap-2 items-center justify-center px-4 py-2 rounded-sm font-bold text-sm transition-all shadow-xl min-w-30",
                   canProceed
-                    ? "bg-linear-to-r from-amber-500 to-orange-600 text-white shadow-[0_10px_30px_rgba(245,158,11,0.3)] hover:shadow-[0_15px_40px_rgba(245,158,11,0.4)] hover:-translate-y-1"
+                    ? "bg-primary text-white shadow-[0_10px_30px_rgba(245,158,11,0.3)] hover:shadow-[0_15px_40px_rgba(245,158,11,0.4)] hover:-translate-y-1"
                     : "bg-zinc-200 dark:bg-zinc-800 text-zinc-400"
                 )}
                 endContent={currentStep === "payment" ? <BadgeCheck size={18} /> : <ChevronRight size={18} />}

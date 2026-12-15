@@ -95,24 +95,25 @@ export default function Contact() {
                         </div>
 
                         {/* Working Hours Card */}
-                        <div className="p-8 bg-zinc-900 text-white rounded-sm space-y-6 relative overflow-hidden group">
-                            <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-[60px] group-hover:bg-amber-500/20 transition-colors" />
+                        <div className="p-8 bg-card text-foreground border border-border rounded-sm space-y-6 relative overflow-hidden">
                             <div className="flex items-center gap-3">
-                                <Clock className="text-amber-500" />
-                                <h3 className="text-xl font-black uppercase italic tracking-wider">{t('contact.working_hours.title')}</h3>
-                            </div>
-                            <div className="space-y-4 font-medium text-zinc-400">
-                                <div className="flex justify-between border-b border-white/5 pb-2">
-                                    <span>{t('contact.working_hours.weekdays')}</span>
-                                    <span className="text-white">08:00 - 23:00</span>
+                                <div className="p-2 rounded-sm bg-primary/10 text-primary">
+                                    <Clock size={18} />
                                 </div>
-                                <div className="flex justify-between border-b border-white/5 pb-2">
+                                <h3 className="text-xl font-black uppercase tracking-wider">{t('contact.working_hours.title')}</h3>
+                            </div>
+                            <div className="space-y-4 font-medium text-muted-foreground">
+                                <div className="flex justify-between border-b border-border pb-2">
+                                    <span>{t('contact.working_hours.weekdays')}</span>
+                                    <span className="text-foreground font-semibold">08:00 - 23:00</span>
+                                </div>
+                                <div className="flex justify-between border-b border-border pb-2">
                                     <span>{t('contact.working_hours.weekends')}</span>
-                                    <span className="text-white">07:30 - 00:00</span>
+                                    <span className="text-foreground font-semibold">07:30 - 00:00</span>
                                 </div>
                                 <div className="flex justify-between">
                                     <span>{t('contact.working_hours.holidays')}</span>
-                                    <span className="text-amber-500">{t('contact.working_hours.open_all_night')}</span>
+                                    <span className="text-primary font-bold">{t('contact.working_hours.open_all_night')}</span>
                                 </div>
                             </div>
                         </div>
@@ -120,7 +121,7 @@ export default function Contact() {
 
                     {/* Right Side: Contact Form */}
                     <div className="lg:col-span-7">
-                        <div className="bg-white dark:bg-zinc-900/50 backdrop-blur-xl border border-zinc-200 dark:border-white/10 rounded-sm p-8 md:p-12 shadow-2xl relative">
+                        <div className="bg-card border border-border rounded-sm p-8 md:p-12 shadow-xs relative">
                              <div className="absolute top-8 right-8">
                                 <MessageSquare size={40} className="text-zinc-100 dark:text-white/5 rotate-12" />
                              </div>
@@ -166,7 +167,7 @@ export default function Contact() {
                                 />
 
                                 <Button 
-                                    className="w-full h-16 bg-linear-to-r from-amber-500 to-orange-600 text-white font-black uppercase tracking-[0.2em] text-sm rounded-sm shadow-xl hover:shadow-amber-500/20 hover:-translate-y-1 transition-all"
+                                    className="w-full h-16 bg-primary text-white font-black uppercase tracking-[0.2em] text-sm rounded-sm shadow-xl hover:shadow-amber-500/20 hover:-translate-y-1 transition-all"
                                     endContent={<Send size={18} />}
                                 >
                                     {t('contact.form.send_button')}

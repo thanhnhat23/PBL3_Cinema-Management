@@ -115,7 +115,7 @@ export default function CategoryPage() {
                                 {t('category.genre_discovery')}
                             </div>
                             <h1 className="text-5xl md:text-6xl font-black tracking-tighter text-zinc-900 dark:text-white uppercase drop-shadow-2xl">
-                                {t('category.hero_title')} <span className="text-transparent bg-clip-text bg-linear-to-r from-orange-400 to-amber-600">{t('category.hero_subtitle')}</span>
+                                {t('category.hero_title')} <span className="text-transparent bg-clip-text bg-primary">{t('category.hero_subtitle')}</span>
                             </h1>
                             <p className="text-zinc-500 font-medium max-w-xl text-sm md:text-base leading-relaxed">
                                 {t('category.hero_desc')}

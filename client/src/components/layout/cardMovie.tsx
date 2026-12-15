@@ -141,7 +141,7 @@ export const CardMovie = ({
                         }
                     }}
                     className={`min-w-32 px-6 py-3 rounded-sm flex items-center justify-center gap-2 font-bold tracking-tight transition-all duration-300 transform translate-y-4 group-hover:translate-y-0 shadow-lg pointer-events-auto ${movie.status === 0 || (movie.status === 1 && OneDayLeftCurrentNow)
-                        ? "bg-linear-to-r from-orange-500 to-amber-500 text-white cursor-pointer hover:scale-105 active:scale-95"
+                        ? "bg-primary text-white cursor-pointer hover:scale-105 active:scale-95"
                         : "bg-zinc-600 text-zinc-300 cursor-not-allowed pointer-events-none"
                         }`}
                     onMouseEnter={() => setHoveredItem("ticket")}

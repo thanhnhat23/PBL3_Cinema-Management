@@ -704,7 +704,54 @@
     },
     "statistics_tab": {
       "title": "Revenue Statistics",
-      "desc": "Analyze ticket sales data, food service revenue, and track financial growth of the cinema complex."
+      "desc": "Analyze ticket sales data, food service revenue, and track financial growth of the cinema complex.",
+      "refresh": "Refresh",
+      "ranges": {
+        "all": "All time",
+        "7d": "7 days",
+        "30d": "30 days",
+        "year": "This year"
+      },
+      "kpi": {
+        "total_revenue": "Total Revenue",
+        "total_revenue_sub": "From completed paid orders",
+        "paid_orders": "Paid Orders",
+        "conversion_rate": "Payment rate",
+        "tickets_sold": "Tickets Sold",
+        "tickets_sold_sub": "Total confirmed seats booked",
+        "avg_order": "Avg Order Value",
+        "total_discount": "Total discounts"
+      },
+      "charts": {
+        "revenue_trend": "Revenue Over Time",
+        "revenue_trend_sub": "Net revenue (VND) grouped by period",
+        "order_status": "Order Status Breakdown",
+        "order_status_sub": "Distribution of paid, pending, and cancelled orders",
+        "payment_methods": "Payment Methods",
+        "revenue_label": "Revenue",
+        "orders_label": "orders",
+        "no_data": "No revenue data available for this period."
+      },
+      "tables": {
+        "top_movies": "Top Grossing Movies",
+        "top_cinemas": "Revenue by Cinema",
+        "recent_transactions": "Recent Transactions",
+        "movie": "Movie",
+        "cinema": "Cinema",
+        "tickets": "Tickets",
+        "revenue": "Revenue",
+        "customer": "Customer",
+        "payment": "Payment",
+        "status": "Status",
+        "date": "Date",
+        "unknown": "Unknown"
+      },
+      "status": {
+        "paid": "Paid",
+        "pending": "Pending",
+        "cancelled": "Cancelled",
+        "failed": "Failed"
+      }
     },
     "data_table": {
       "add_new": "Add New",
@@ -1171,6 +1218,23 @@
   "sync_tab": {
     "title": "Data Synchronization",
     "desc": "Manage data flow from TMDB to internal system.",
+    "console": {
+      "title": "Sync Console",
+      "all_tabs": "All Sync Tabs",
+      "active_logged": "Active & Logged",
+      "copy": "Copy",
+      "copied": "Copied",
+      "clear": "Clear",
+      "stop": "Stop",
+      "stop_all": "Stop All",
+      "running": "running",
+      "logs": "logs",
+      "empty_title": "No logs yet for",
+      "empty_hint": "Press Play on any sync card — multiple sync jobs run independently and keep their logs here.",
+      "done": "Done",
+      "error": "Error",
+      "stopped": "Stopped"
+    },
     "tasks": {
       "upcoming": {
         "name": "Upcoming Movies",

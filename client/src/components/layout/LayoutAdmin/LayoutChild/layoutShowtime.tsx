@@ -150,7 +150,7 @@ export default function LayoutShowtime() {
             case "movie_title":
                 return (
                     <div className="flex items-center gap-3">
-                        <div className="shrink-0 w-10 h-10 relative rounded-md overflow-hidden border border-zinc-100 dark:border-white/5 shadow-sm bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center">
+                        <div className="shrink-0 w-10 h-10 relative rounded-sm overflow-hidden border border-zinc-100 dark:border-white/5 shadow-sm bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center">
                             {item.Movie?.movie_id ? (
                                 <Image
                                     src={`https://image.tmdb.org/t/p/w185${(item.Movie as any)?.poster_path || ""}`}

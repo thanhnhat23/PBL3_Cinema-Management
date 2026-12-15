@@ -46,7 +46,7 @@ function TooltipContent({
   return (
     <TooltipContentPrimitive
       className={cn(
-        'z-50 w-fit bg-primary text-primary-foreground rounded-md',
+        'z-50 w-fit bg-primary text-primary-foreground rounded-sm',
         className,
       )}
       {...props}

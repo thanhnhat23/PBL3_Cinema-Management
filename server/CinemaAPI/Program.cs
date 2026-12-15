@@ -144,6 +144,7 @@ if (builder.Environment.EnvironmentName == "Docker")
 }
 
 // Configure Tmdb
+builder.Services.AddSingleton<SyncLogTracker>();
 builder.Services.Configure<TmdbConfig>(builder.Configuration.GetSection("TmdbConfig"));
 builder.Services.AddHttpClient<ITmdbService, TmdbService>(client =>
 {
