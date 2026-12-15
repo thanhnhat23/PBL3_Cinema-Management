@@ -2,6 +2,7 @@ import { Avatar } from "@heroui/react";
 import Image from "next/image";
 import { type User } from "@/stores/useUserStore";
 import { type AuthUser } from "@/stores/useAuthStore";
+import { getTmdbImageUrl, optimizeCloudinaryImage } from "@/lib/image";
 
 interface UserProps {
   user?: User | null;
@@ -35,8 +36,6 @@ export const AvatarElement = ({
   role = 2
 }: UserProps) => {
   const defaultAvatar = "https://i.pinimg.com/1200x/dc/00/eb/dc00ebc8d85a3cf802aecb502cf7e212.jpg";
-  const tmdbAvatar = `https://image.tmdb.org/t/p/w185/${avatar}`;
-
   const isAdmin = Number(authUser?.role) === 0 || Number(user?.role) === 0 || role === 0;
   const isStaff = Number(authUser?.role) === 1 || Number(user?.role) === 1 || role === 1;
   const decorationAdmin = "https://cdn.discordapp.com/avatar-decoration-presets/a_0559ecfc5e0d72ed1a2c5f1a6fd84558.png?size=160&passthrough=true";
@@ -46,18 +45,10 @@ export const AvatarElement = ({
   const decorationSrc = isAdmin ? decorationAdmin :
     isStaff ? decorationStaff : decorationUser;
 
-  const optimizeCloudinaryAvatar = (url: string) => {
-    if (url.includes("res.cloudinary.com") && url.includes("/image/upload/")) {
-      return url.replace("/image/upload/", "/image/upload/f_webp,fl_awebp,q_auto,w_160/");
-    }
-    return url;
-  };
-
   const getAvatarSrc = () => {
-    if (previewSrc) return optimizeCloudinaryAvatar(previewSrc);
-    if (authUser?.avatar) return optimizeCloudinaryAvatar(authUser.avatar);
-    if (user?.avatar_path) return optimizeCloudinaryAvatar(user.avatar_path);
-    if (avatar) return tmdbAvatar;
+    const raw = previewSrc || authUser?.avatar || user?.avatar_path;
+    if (raw) return optimizeCloudinaryImage(raw, 160);
+    if (avatar) return getTmdbImageUrl(avatar, "w185", defaultAvatar);
     return defaultAvatar;
   };
 

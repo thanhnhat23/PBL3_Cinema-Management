@@ -12,9 +12,6 @@ export default function MaintenancePage() {
   const [dbStatus, setDbStatus] = useState<'ACTIVE' | 'FAILED' | 'CHECKING'>('CHECKING');
 
   useEffect(() => {
-    let checkInterval: NodeJS.Timeout;
-    let progressInterval: NodeJS.Timeout;
-
     const checkHealth = async () => {
       try {
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || 
@@ -35,16 +32,15 @@ export default function MaintenancePage() {
           setApiStatus('UNREACHABLE');
           setDbStatus('FAILED');
         }
-      } catch (error) {
+      } catch {
         setApiStatus('UNREACHABLE');
         setDbStatus('FAILED');
       }
     };
 
     checkHealth();
-    checkInterval = setInterval(checkHealth, 30000);
-    
-    progressInterval = setInterval(() => {
+    const checkInterval = setInterval(checkHealth, 30000);
+    const progressInterval = setInterval(() => {
       setProgress((prev) => (prev >= 100 ? 0 : prev + 1));
     }, 300);
 

@@ -2,6 +2,7 @@
 
 import { type Actor } from "@/stores/useActorStore";
 import { _axios } from "@/lib/axios";
+import { normalizePagedResponse } from "@/lib/pagination";
 import { useEffect, useState } from "react";
 import { CardActor } from "@/components/layout/cardActor";
 import { Pagination, Input } from "@heroui/react";
@@ -33,8 +34,9 @@ export default function ActorsPage() {
                     params: { page, pageSize: 20, search: debouncedSearch || undefined },
                 });
                 if (!cancelled && res.data) {
-                    setPagedActors(res.data.items ?? res.data.Items ?? []);
-                    setTotalPage(Math.max(1, res.data.totalPages ?? res.data.TotalPages ?? 1));
+                    const { items, totalPages } = normalizePagedResponse<Actor>(res.data);
+                    setPagedActors(items);
+                    setTotalPage(totalPages);
                 }
             } catch (error) {
                 console.error('Error fetching paged actors:', error);

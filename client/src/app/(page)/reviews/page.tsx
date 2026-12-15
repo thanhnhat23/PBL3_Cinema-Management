@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { type Review } from '@/stores/useReviewStore'
 import { _axios } from '@/lib/axios'
+import { normalizePagedResponse } from '@/lib/pagination'
 import CardReview from '@/components/layout/cardReview';
 import { useMovieStore } from '@/stores/useMovieStore';
 import { Pagination } from "@heroui/react";
@@ -31,8 +32,9 @@ export default function ReviewPage() {
                     params: { page, pageSize: 15 },
                 });
                 if (!cancelled && res.data) {
-                    setPagedReviews(res.data.items ?? res.data.Items ?? []);
-                    setTotalPage(Math.max(1, res.data.totalPages ?? res.data.TotalPages ?? 1));
+                    const { items, totalPages } = normalizePagedResponse<Review>(res.data);
+                    setPagedReviews(items);
+                    setTotalPage(totalPages);
                 }
             } catch (error) {
                 console.error("Failed to fetch paged reviews:", error);

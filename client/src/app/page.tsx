@@ -86,7 +86,7 @@ function Home() {
             }
         };
         verifyEmail();
-    }, [searchParams]);
+    }, [searchParams, t]);
 
     useEffect(() => {
         if (hoveredItem === 'popular') {

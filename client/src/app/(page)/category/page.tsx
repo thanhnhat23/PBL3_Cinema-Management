@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { _axios } from "@/lib/axios";
+import { normalizePagedResponse } from "@/lib/pagination";
 import { type Movie } from "@/stores/useMovieStore";
 import {
   Select,
@@ -58,8 +59,9 @@ export default function CategoryPage() {
                     },
                 });
                 if (!cancelled && res.data) {
-                    setPagedMovies(res.data.items ?? res.data.Items ?? []);
-                    setTotalPages(Math.max(1, res.data.totalPages ?? res.data.TotalPages ?? 1));
+                    const { items, totalPages } = normalizePagedResponse<Movie>(res.data);
+                    setPagedMovies(items);
+                    setTotalPages(totalPages);
                 }
             } catch (error) {
                 console.error("Error fetching paged movies:", error);

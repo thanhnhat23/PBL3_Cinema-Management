@@ -1,6 +1,7 @@
 import { Actor } from "@/stores/useActorStore";
 import { Card, CardFooter } from "@heroui/react";
 import NextImage from "next/image";
+import { getTmdbImageUrl } from "@/lib/image";
 import { useState } from "react";
 import Link from 'next/link';
 import { useTranslation } from "react-i18next";
@@ -15,7 +16,7 @@ export const CardActor = ({
     index,
 }: DataActorProps) => {
     const { t } = useTranslation();
-    const [imgSrc, setImgSrc] = useState(actor.profile_path ? `https://image.tmdb.org/t/p/w342${actor.profile_path}` : "/h.png");
+    const [imgSrc, setImgSrc] = useState(getTmdbImageUrl(actor.profile_path, "w342"));
 
     return (
         <Link

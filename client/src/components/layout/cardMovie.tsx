@@ -1,5 +1,6 @@
 import { Card, CardFooter, CardHeader } from "@heroui/react";
 import NextImage from "next/image";
+import { getTmdbImageUrl } from "@/lib/image";
 import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import Link from 'next/link';
@@ -39,7 +40,7 @@ export const CardMovie = ({
     const [hoveredItem, setHoveredItem] = useState<string | null>(null);
     const [isTrailerOpen, setIsTrailerOpen] = useState<number | null>(null);
     const [posterSrc, setPosterSrc] = useState<string>(
-        movie.poster_path ? `https://image.tmdb.org/t/p/w342${movie.poster_path}` : "/h.png"
+        getTmdbImageUrl(movie.poster_path, "w342")
     );
     const { t } = useTranslation();
     const getStatusLabel = useMovieStore(state => state.getStatusLabel);

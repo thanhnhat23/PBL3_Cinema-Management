@@ -49,8 +49,6 @@ function HealthGuard({ children }: { children: React.ReactNode }) {
   }, [pathname]);
   
   useEffect(() => {
-    let interval: NodeJS.Timeout;
-    
     const checkHealth = async () => {
       try {
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || 
@@ -70,7 +68,7 @@ function HealthGuard({ children }: { children: React.ReactNode }) {
              router.push('/maintenance');
            }
         }
-      } catch (error) {
+      } catch {
         if (pathnameRef.current !== '/maintenance') {
           router.push('/maintenance');
         }
@@ -78,7 +76,7 @@ function HealthGuard({ children }: { children: React.ReactNode }) {
     };
 
     checkHealth(); // Initial check
-    interval = setInterval(checkHealth, 30000); // Check every 30 seconds to save credit
+    const interval = setInterval(checkHealth, 30000); // Check every 30 seconds to save credit
 
     return () => clearInterval(interval);
   }, [router]);

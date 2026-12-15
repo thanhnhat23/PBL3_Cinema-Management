@@ -23,6 +23,7 @@ import { useUserStore } from '@/stores/useUserStore';
 import { AvatarElement } from './../../ui/avatar';
 import Link from 'next/link';
 import Image from 'next/image';
+import { optimizeCloudinaryImage } from '@/lib/image';
 import { useTranslation } from "react-i18next";
 
 type MetricCard = {
@@ -252,9 +253,7 @@ export const LayoutOverview = ({ selectValue }: { selectValue: string }) => {
                         <div className='flex -space-x-2'>
                             {adminOrStaffUsers.slice(0, 4).map((user, i) => {
                                 const rawAvatar = user.avatar_path || "https://api.dicebear.com/7.x/avataaars/svg?seed=" + user.username;
-                                const optimizedAvatar = rawAvatar.includes("res.cloudinary.com") && rawAvatar.includes("/image/upload/")
-                                    ? rawAvatar.replace("/image/upload/", "/image/upload/f_webp,fl_awebp,q_auto,w_64/")
-                                    : rawAvatar;
+                                const optimizedAvatar = optimizeCloudinaryImage(rawAvatar, 64);
                                 return (
                                 <div key={i} className='w-7 h-7 rounded-full border-2 border-sidebar overflow-hidden'>
                                     <Image
