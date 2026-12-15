@@ -190,16 +190,16 @@
       "confirmation": "Confirmation"
     },
     "selection": {
-      "select_cinema": "Select Cinema",
+      "select_cinema": "Select Location",
       "select_movie": "Select Movie",
       "select_showtime": "Select Showtime",
       "not_selected_movie": "Movie not selected",
-      "not_selected_cinema": "Cinema not selected",
+      "not_selected_cinema": "Location not selected",
       "room": "Room",
       "cinema": "Cinema",
       "showtime": "Showtime",
       "selected_movie": "MOVIE SELECTED",
-      "selected_cinema": "CINEMA SELECTED",
+      "selected_cinema": "LOCATION SELECTED",
       "selected_showtime": "SHOWTIME SELECTED"
     },
     "sidebar": {

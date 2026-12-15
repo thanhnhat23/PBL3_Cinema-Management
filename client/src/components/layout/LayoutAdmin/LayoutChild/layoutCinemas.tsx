@@ -315,7 +315,7 @@ export default function LayoutCinemas() {
                 </DrawerContent>
             </Drawer>
 
-            <Drawer isOpen={isEditOpen} onOpenChange={onEditOpenChange} classNames={{ base: "bg-sidebar" }}>
+            <Drawer isOpen={isEditOpen} onOpenChange={onEditOpenChange} isDismissable={false} classNames={{ base: "bg-sidebar" }}>
                 <DrawerContent>
                     {() => (
                         <>

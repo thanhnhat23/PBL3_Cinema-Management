@@ -56,7 +56,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   );
 
   const imageUrl = actor.profile_path
-    ? `https://image.tmdb.org/t/p/original${actor.profile_path}`
+    ? `https://image.tmdb.org/t/p/w500${actor.profile_path}`
     : "https://milkywayyy.me/h.png";
   const canonical = `/actors/${id}`;
 

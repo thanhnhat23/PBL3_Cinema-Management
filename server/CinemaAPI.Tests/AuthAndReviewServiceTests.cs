@@ -174,7 +174,7 @@ public class AuthAndReviewServiceTests
             rating = 9,
         });
 
-        var updatedMovie = await context.Movies.FirstAsync(item => item.movie_id == movie.movie_id);
+        var updatedMovie = await context.Movies.AsNoTracking().FirstAsync(item => item.movie_id == movie.movie_id);
 
         Assert.Single(insertedReviews);
         Assert.Equal("Great movie", insertedReviews[0].comment);

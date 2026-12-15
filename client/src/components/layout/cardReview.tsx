@@ -27,10 +27,12 @@ export default function CardReview ({ review, index }: DataReviewProps) {
             <CardBody className="p-4 flex flex-row gap-4 items-start overflow-hidden">
                 <div className="h-full min-w-36">
                     <Image 
-                        src={movie?.poster_path ? `https://image.tmdb.org/t/p/original${movie?.poster_path}` : "/h.png"}
+                        src={movie?.poster_path ? `https://image.tmdb.org/t/p/w342${movie?.poster_path}` : "/h.png"}
                         alt={movie?.title || 'Movie poster'}
                         width={150}
-                        height={150}
+                        height={224}
+                        loading="lazy"
+                        quality={75}
                         className="object-cover w-36 h-56 rounded-sm shadow-lg"
                     />
                 </div>

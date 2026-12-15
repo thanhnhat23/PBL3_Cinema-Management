@@ -430,7 +430,7 @@ export default function LayoutShowtime() {
             </Drawer>
 
             {/* Edit/Add Drawer */}
-            <Drawer isOpen={isEditOpen} onOpenChange={onEditOpenChange} size="md" classNames={{ base: "bg-sidebar" }}>
+            <Drawer isOpen={isEditOpen} onOpenChange={onEditOpenChange} isDismissable={false} size="md" classNames={{ base: "bg-sidebar" }}>
                 <DrawerContent>
                     {(onClose) => (
                         <>

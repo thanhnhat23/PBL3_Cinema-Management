@@ -254,9 +254,7 @@ function Movies() {
                                 ))
                             ) : (
                                 pagedNowPlayingMovies.map((movie, index) => (
-                                    <BlurFade key={movie.movie_id} delay={index * 0.05} inView>
-                                        <CardMovie movie={movie} index={index} />
-                                    </BlurFade>
+                                    <CardMovie key={movie.movie_id} movie={movie} index={index} />
                                 ))
                             )}
                         </div>
@@ -282,9 +280,7 @@ function Movies() {
                                 ))
                             ) : (
                                 pagedUpcomingMovies.map((movie, index) => (
-                                    <BlurFade key={movie.movie_id} delay={index * 0.05} inView>
-                                        <CardMovie movie={movie} index={index} />
-                                    </BlurFade>
+                                    <CardMovie key={movie.movie_id} movie={movie} index={index} />
                                 ))
                             )}
                         </div>

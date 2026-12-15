@@ -1,5 +1,6 @@
 import { Actor } from "@/stores/useActorStore";
-import { Card, CardFooter, Image } from "@heroui/react";
+import { Card, CardFooter } from "@heroui/react";
+import NextImage from "next/image";
 import { useState } from "react";
 import Link from 'next/link';
 import { useTranslation } from "react-i18next";
@@ -14,7 +15,7 @@ export const CardActor = ({
     index,
 }: DataActorProps) => {
     const { t } = useTranslation();
-    const [imgSrc, setImgSrc] = useState(actor.profile_path ? `https://image.tmdb.org/t/p/original${actor.profile_path}` : "/h.png");
+    const [imgSrc, setImgSrc] = useState(actor.profile_path ? `https://image.tmdb.org/t/p/w342${actor.profile_path}` : "/h.png");
 
     return (
         <Link
@@ -24,9 +25,13 @@ export const CardActor = ({
         >
             <Card radius="sm" className="border-none shadow-2xl transition-all duration-500 hover:scale-[1.05] hover:shadow-fuchsia-500/20 overflow-hidden bg-white dark:bg-zinc-950">
                 <div className="relative aspect-3/4 md:aspect-2/3 w-full overflow-hidden">
-                    <Image
+                    <NextImage
                         src={imgSrc}
                         alt={actor.name}
+                        fill
+                        sizes="(max-width: 768px) 50vw, 240px"
+                        quality={75}
+                        priority={index < 5}
                         onError={() => setImgSrc("/h.png")}
                         className="object-cover w-full h-full transition-all duration-700 group-hover:scale-110 grayscale-20 group-hover:grayscale-0"
                     />

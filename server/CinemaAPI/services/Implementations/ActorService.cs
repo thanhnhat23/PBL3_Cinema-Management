@@ -19,6 +19,34 @@ namespace CinemaAPI.Services.Implementations
         public async Task<List<Actor>> GetAllActorsAsync() =>
             await _dbContext.Actors.AsNoTracking().ToListAsync();
 
+        public async Task<PagedResult<Actor>> GetPagedActorsAsync(int page, int pageSize, string? search = null)
+        {
+            page = Math.Max(1, page);
+            pageSize = Math.Clamp(pageSize, 1, 100);
+
+            var query = _dbContext.Actors.AsNoTracking().AsQueryable();
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var term = search.Trim().ToLower();
+                query = query.Where(a => a.name.ToLower().Contains(term));
+            }
+
+            var totalCount = await query.CountAsync();
+            var items = await query
+                .OrderBy(a => a.actor_id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return new PagedResult<Actor>
+            {
+                Items = items,
+                TotalCount = totalCount,
+                Page = page,
+                PageSize = pageSize
+            };
+        }
+
         public async Task<Actor?> GetActorByIdAsync(int id) =>
             await _dbContext.Actors.AsNoTracking().FirstOrDefaultAsync(a => a.actor_id == id);
 

@@ -2,17 +2,24 @@
 
 import { HeroUIProvider } from '@heroui/react'
 import { ToastProvider } from "@heroui/toast";
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import dynamic from 'next/dynamic';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useChatBotStore } from '@/stores/useChatBot';
-import { AuthDialog } from '@/components/layout/formDialog';
 import FooterLayout from '@/components/layout/footer';
 import NavbarLayout from '@/components/layout/navbar';
-import ChatBot from '@/components/layout/chatBot';
 import { usePathname, useRouter } from 'next/navigation';
 import i18n, { i18nConfig } from '@/lib/i18n';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
+
+const AuthDialog = dynamic(
+  () => import('@/components/layout/formDialog').then((m) => m.AuthDialog),
+  { ssr: false }
+);
+const ChatBot = dynamic(() => import('@/components/layout/chatBot'), {
+  ssr: false,
+});
 
 // Initialize Client-side/SSR i18n features
 if (!i18n.isInitialized) {
@@ -35,6 +42,11 @@ if (!i18n.isInitialized) {
 function HealthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
+  const pathnameRef = useRef(pathname);
+
+  useEffect(() => {
+    pathnameRef.current = pathname;
+  }, [pathname]);
   
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -47,20 +59,19 @@ function HealthGuard({ children }: { children: React.ReactNode }) {
         const response = await fetch(`${apiUrl}/api/ping`, { 
           cache: 'no-store',
           method: 'GET',
-          headers: { 'Content-Type': 'application/json' }
         });
         
         if (response.ok) {
-           if (pathname === '/maintenance') {
+           if (pathnameRef.current === '/maintenance') {
              router.push('/');
            }
         } else {
-           if (pathname !== '/maintenance') {
+           if (pathnameRef.current !== '/maintenance') {
              router.push('/maintenance');
            }
         }
       } catch (error) {
-        if (pathname !== '/maintenance') {
+        if (pathnameRef.current !== '/maintenance') {
           router.push('/maintenance');
         }
       }
@@ -70,7 +81,7 @@ function HealthGuard({ children }: { children: React.ReactNode }) {
     interval = setInterval(checkHealth, 30000); // Check every 30 seconds to save credit
 
     return () => clearInterval(interval);
-  }, [pathname, router]);
+  }, [router]);
 
   return <>{children}</>;
 }

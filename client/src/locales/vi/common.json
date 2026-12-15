@@ -190,16 +190,16 @@
       "confirmation": "Xác nhận"
     },
     "selection": {
-      "select_cinema": "Chọn rạp",
+      "select_cinema": "Chọn vị trí",
       "select_movie": "Chọn phim",
       "select_showtime": "Chọn suất chiếu",
       "not_selected_movie": "Chưa chọn phim",
-      "not_selected_cinema": "Chưa chọn rạp",
+      "not_selected_cinema": "Chưa chọn vị trí",
       "room": "Phòng",
       "cinema": "Rạp",
       "showtime": "Suất chiếu",
       "selected_movie": "PHIM ĐÃ CHỌN",
-      "selected_cinema": "RẠP ĐÃ CHỌN",
+      "selected_cinema": "VỊ TRÍ ĐÃ CHỌN",
       "selected_showtime": "SUẤT CHIẾU ĐÃ CHỌN"
     },
     "sidebar": {

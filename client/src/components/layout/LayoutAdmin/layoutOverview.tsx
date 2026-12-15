@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { 
     ChartColumnDecreasing, 
@@ -250,17 +250,24 @@ export const LayoutOverview = ({ selectValue }: { selectValue: string }) => {
                             <p className='text-xs text-neutral-400'>{t('dashboard.overview_tab.admin_team.desc')}</p>
                         </div>
                         <div className='flex -space-x-2'>
-                            {adminOrStaffUsers.slice(0, 4).map((user, i) => (
+                            {adminOrStaffUsers.slice(0, 4).map((user, i) => {
+                                const rawAvatar = user.avatar_path || "https://api.dicebear.com/7.x/avataaars/svg?seed=" + user.username;
+                                const optimizedAvatar = rawAvatar.includes("res.cloudinary.com") && rawAvatar.includes("/image/upload/")
+                                    ? rawAvatar.replace("/image/upload/", "/image/upload/f_webp,fl_awebp,q_auto,w_64/")
+                                    : rawAvatar;
+                                return (
                                 <div key={i} className='w-7 h-7 rounded-full border-2 border-sidebar overflow-hidden'>
                                     <Image
-                                        src={user.avatar_path || "https://api.dicebear.com/7.x/avataaars/svg?seed=" + user.username} 
+                                        src={optimizedAvatar} 
                                         className='w-full h-full object-cover' 
                                         alt="" 
                                         width={28}
                                         height={28}
+                                        unoptimized={optimizedAvatar.includes("fl_awebp")}
                                     />
                                 </div>
-                            ))}
+                                );
+                            })}
                             {adminOrStaffUsers.length > 4 && (
                                 <div className='w-7 h-7 rounded-full border-2 border-sidebar bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center text-[10px] font-bold'>
                                     +{adminOrStaffUsers.length - 4}

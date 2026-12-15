@@ -28,6 +28,46 @@ namespace CinemaAPI.Services.Implementations
                 .OrderByDescending(m => m.release_date)
                 .ToListAsync();
 
+        public async Task<PagedResult<Movie>> GetPagedMoviesAsync(int page, int pageSize, int? genreId = null, string? search = null, double? minRating = null)
+        {
+            page = Math.Max(1, page);
+            pageSize = Math.Clamp(pageSize, 1, 100);
+
+            var query = _dbContext.Movies.AsNoTracking().AsQueryable();
+
+            if (genreId.HasValue && genreId.Value > 0)
+            {
+                query = query.Where(m => m.MovieGenres.Any(mg => mg.genre_id == genreId.Value));
+            }
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var term = search.Trim().ToLower();
+                query = query.Where(m => m.title.ToLower().Contains(term));
+            }
+
+            if (minRating.HasValue && minRating.Value > 0)
+            {
+                var minVal = minRating.Value;
+                query = query.Where(m => m.vote_average >= minVal);
+            }
+
+            var totalCount = await query.CountAsync();
+            var items = await query
+                .OrderByDescending(m => m.release_date)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return new PagedResult<Movie>
+            {
+                Items = items,
+                TotalCount = totalCount,
+                Page = page,
+                PageSize = pageSize
+            };
+        }
+
         public async Task<Movie?> GetMovieById(int movie_id) =>
             await _dbContext.Movies
             .AsNoTracking()

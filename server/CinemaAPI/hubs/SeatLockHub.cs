@@ -31,9 +31,16 @@ namespace CinemaAPI.Hubs
         {
             await Groups.AddToGroupAsync(Context.ConnectionId, showtimeId.ToString());
 
+            var lockedSeats = new List<object>();
+
+            if (!_redis.IsConnected)
+            {
+                await Clients.Caller.SendAsync("CurrentLockedSeats", lockedSeats);
+                return;
+            }
+
             // Retrieve all currently locked seats for this showtime from Redis
             var db = _redis.GetDatabase();
-            var lockedSeats = new List<object>();
 
             // Find an active/connected Redis server from the endpoints list
             IServer server = null;
@@ -92,6 +99,18 @@ namespace CinemaAPI.Hubs
 
         public async Task LockSeat(int showtimeId, int seatId, string userId)
         {
+            if (!_redis.IsConnected)
+            {
+                await Clients.Caller.SendAsync("LockResult", new
+                {
+                    success = false,
+                    showtimeId,
+                    seatId,
+                    message = "Seat locking service is temporarily unavailable (Redis disconnected)."
+                });
+                return;
+            }
+
             var db = _redis.GetDatabase();
             var lockKey = $"seat_lock:{showtimeId}:{seatId}";
             var connKey = $"conn_locks:{Context.ConnectionId}";
@@ -142,6 +161,18 @@ namespace CinemaAPI.Hubs
 
         public async Task UnlockSeat(int showtimeId, int seatId, string userId)
         {
+            if (!_redis.IsConnected)
+            {
+                await Clients.Caller.SendAsync("UnlockResult", new
+                {
+                    success = false,
+                    showtimeId,
+                    seatId,
+                    message = "Seat unlocking service is temporarily unavailable (Redis disconnected)."
+                });
+                return;
+            }
+
             var db = _redis.GetDatabase();
             var lockKey = $"seat_lock:{showtimeId}:{seatId}";
             var connKey = $"conn_locks:{Context.ConnectionId}";
@@ -185,6 +216,12 @@ namespace CinemaAPI.Hubs
 
         public override async Task OnDisconnectedAsync(Exception? exception)
         {
+            if (!_redis.IsConnected)
+            {
+                await base.OnDisconnectedAsync(exception);
+                return;
+            }
+
             var db = _redis.GetDatabase();
             var connKey = $"conn_locks:{Context.ConnectionId}";
             var lockedSeats = await db.SetMembersAsync(connKey);

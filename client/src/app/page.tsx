@@ -9,18 +9,16 @@ import { Film } from "lucide-react";
 import { useState, useRef, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
-import { Tab, Tabs, Image, Card, CardBody, CardFooter } from "@heroui/react";
+import { Tab, Tabs, Card, CardBody, CardFooter } from "@heroui/react";
+import NextImage from "next/image";
 import { Cctv } from "../components/icons/cctv";
 import { TrendingUpIcon } from "../components/icons/trending-up";
 import { FlameIcon, type FlameIconHandle } from "../components/icons/flame";
 import { useMovieStore } from "@/stores/useMovieStore";
 import CardSkeleton from "@/components/skeletons/cardMovie";
-import { Meteors } from "@/components/ui/effects/meteors";
-import { Iphone } from "@/components/ui/iphone";
 import { SparklesText } from "@/components/ui/texts/sparkles-text";
 import { AuroraText } from "@/components/ui/texts/aurora-text";
 import { _axios } from "@/lib/axios";
-import Swal from "sweetalert2";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
@@ -29,6 +27,12 @@ import { useDialogStore } from "@/stores/useDialogStore";
 
 const Carousel = dynamic(() => import("@/components/layout/carousel"), {
     ssr: true,
+});
+const Meteors = dynamic(() => import("@/components/ui/effects/meteors").then(m => m.Meteors), {
+    ssr: false,
+});
+const Iphone = dynamic(() => import("@/components/ui/iphone").then(m => m.Iphone), {
+    ssr: false,
 });
 
 export default function HomePage() {
@@ -59,9 +63,10 @@ function Home() {
 
     useEffect(() => {
         const verifyEmail = async () => {
+            const token = searchParams.get('token');
+            if (!token) return;
+            const { default: Swal } = await import("sweetalert2");
             try {
-                const token = searchParams.get('token');
-                if (!token) return;
                 await _axios.post('/v1/auth/verify-email', { verificationToken: token });
 
                 Swal.fire({
@@ -179,7 +184,7 @@ function Home() {
                                 isLoadingNowPlaying ? (
                                     Array.from({ length: 8 }).map((_, index) => <CardSkeleton key={index} />)
                                 ) : (
-                                    nowPlayingMovies.map((movie) => <CardMovie movie={movie} index={0} key={movie.movie_id} />)
+                                    nowPlayingMovies.map((movie, idx) => <CardMovie movie={movie} index={idx} key={movie.movie_id} />)
                                 )
                             )}
 
@@ -187,7 +192,7 @@ function Home() {
                                 isLoadingUpcoming ? (
                                     Array.from({ length: 8 }).map((_, index) => <CardSkeleton key={index} />)
                                 ) : (
-                                    upcomingMovies.map((movie) => <CardMovie movie={movie} index={0} key={movie.movie_id} />)
+                                    upcomingMovies.map((movie, idx) => <CardMovie movie={movie} index={idx} key={movie.movie_id} />)
                                 )
                             )}
 
@@ -195,7 +200,7 @@ function Home() {
                                 isLoadingPopular ? (
                                     Array.from({ length: 8 }).map((_, index) => <CardSkeleton key={index} />)
                                 ) : (
-                                    popularMovies.map((movie) => <CardMovie movie={movie} index={0} key={movie.movie_id} />)
+                                    popularMovies.map((movie, idx) => <CardMovie movie={movie} index={idx} key={movie.movie_id} />)
                                 )
                             )}
                         </div>
@@ -243,18 +248,21 @@ function Home() {
                                 title: t('home.offers.offer3_title'),
                                 desc: t('home.offers.offer3_desc')
                             }
-                        ].map((offer) => (
+                        ].map((offer, idx) => (
                             <Card 
                                 key={offer.title} 
                                 isPressable 
                                 className="border-none bg-white dark:bg-zinc-900 shadow-md hover:shadow-2xl transition-all duration-500 group overflow-hidden rounded-sm"
                             >
-                                <CardBody className="p-0 overflow-hidden ">
-                                    <Image
+                                <CardBody className="p-0 overflow-hidden relative aspect-video">
+                                    <NextImage
                                         alt={offer.title}
                                         src={offer.src}
-                                        className="w-full aspect-video rounded-t-sm rounded-b-none object-cover group-hover:scale-110 transition-transform duration-700"
-                                        removeWrapper
+                                        fill
+                                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                                        quality={75}
+                                        priority={idx === 0}
+                                        className="object-cover group-hover:scale-110 transition-transform duration-700"
                                     />
                                 </CardBody>
 
@@ -274,7 +282,7 @@ function Home() {
                 {/* --- Interactive Feature Banner --- */}
                 <section className="relative w-full py-20 flex flex-col items-center justify-center overflow-hidden bg-zinc-950 border-t-1 border-b-1 border-zinc-200/50 dark:border-white/5">
                     <div className="absolute inset-0 z-0">
-                        <Meteors number={40} />
+                        <Meteors number={20} />
                         <div className="absolute inset-0 bg-linear-to-b from-zinc-950 via-transparent to-zinc-950" />
                     </div>
 

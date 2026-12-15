@@ -1,4 +1,5 @@
-import { Card, CardFooter, Image, CardHeader } from "@heroui/react";
+import { Card, CardFooter, CardHeader } from "@heroui/react";
+import NextImage from "next/image";
 import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import Link from 'next/link';
@@ -37,6 +38,9 @@ export const CardMovie = ({
 }: DataMovieProps) => {
     const [hoveredItem, setHoveredItem] = useState<string | null>(null);
     const [isTrailerOpen, setIsTrailerOpen] = useState<number | null>(null);
+    const [posterSrc, setPosterSrc] = useState<string>(
+        movie.poster_path ? `https://image.tmdb.org/t/p/w342${movie.poster_path}` : "/h.png"
+    );
     const { t } = useTranslation();
     const getStatusLabel = useMovieStore(state => state.getStatusLabel);
     const authUser = useAuthStore(state => state.authUser);
@@ -56,13 +60,15 @@ export const CardMovie = ({
             >
                 <Card radius="sm" className={`${widthCard} ${heightCard} relative overflow-hidden border-none shadow-2xl transition-all duration-500 hover:shadow-orange-500/20 bg-white dark:bg-zinc-950`}>
                     {/* Image with hover blur and error fallback */}
-                    <Image
-                        src={`https://image.tmdb.org/t/p/original${movie.poster_path}`}
+                    <NextImage
+                        src={posterSrc}
                         alt={movie.title}
-                        onError={() => {
-                            const img = document.querySelector(`img[alt="${movie.title}"]`) as HTMLImageElement;
-                            if (img) img.src = "/h.png";
-                        }}
+                        width={288}
+                        height={440}
+                        sizes="(max-width: 768px) 50vw, 288px"
+                        quality={75}
+                        priority={index < 4}
+                        onError={() => setPosterSrc("/h.png")}
                         className={`object-cover transition-all duration-700 group-hover:scale-110 group-hover:blur-xs ${width} ${height} md:w-72 md:h-110`}
                     />
 
@@ -108,9 +114,11 @@ export const CardMovie = ({
                             </div>
                         </div>
                         <div className="flex items-center gap-2">
-                            <Image
+                            <NextImage
                                 src="/logo.png"
                                 alt="Logo"
+                                width={20}
+                                height={20}
                                 className="w-5 h-5 object-contain"
                             />
                             <span className="text-[10px] text-zinc-300 dark:text-white/80 font-bold tracking-[0.2em]">MilkyWayyy</span>

@@ -190,16 +190,16 @@
       "confirmation": "確認"
     },
     "selection": {
-      "select_cinema": "映画館を選択",
+      "select_cinema": "場所を選択",
       "select_movie": "映画を選択",
       "select_showtime": "上映回を選択",
       "not_selected_movie": "映画が選択されていません",
-      "not_selected_cinema": "映画館が選択されていません",
+      "not_selected_cinema": "場所が選択されていません",
       "room": "スクリーン",
       "cinema": "映画館",
       "showtime": "上映時間",
       "selected_movie": "選択した映画",
-      "selected_cinema": "選択した映画館",
+      "selected_cinema": "選択した場所",
       "selected_showtime": "選択した上映回"
     },
     "sidebar": {

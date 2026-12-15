@@ -7,7 +7,7 @@ import { useMemo } from "react";
 const getBackdropSrc = (path?: string | null) => {
     if (!path) return "https://placehold.co/1200x600?text=No+Image";
     if (path.startsWith("http")) return path;
-    return `https://image.tmdb.org/t/p/original${path}`;
+    return `https://image.tmdb.org/t/p/w1280${path}`;
 };
 
 export default function Carousel() {

@@ -30,6 +30,20 @@ namespace CinemaAPI.Controllers
             }
         }
 
+        [HttpGet("get-paged")]
+        public async Task<IActionResult> GetPagedActors([FromQuery] int page = 1, [FromQuery] int pageSize = 20, [FromQuery] string? search = null)
+        {
+            try
+            {
+                var result = await _actorService.GetPagedActorsAsync(page, pageSize, search);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"An error occurred in actorController.GetPagedActors: {ex.Message}");
+            }
+        }
+
         [HttpGet("get/{id}")]
         public async Task<IActionResult> GetActorById(int id)
         {

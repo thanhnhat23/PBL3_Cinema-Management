@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect, useState, useMemo } from 'react'
-import { useReviewStore } from '@/stores/useReviewStore'
+import { useEffect, useState } from 'react'
+import { type Review } from '@/stores/useReviewStore'
+import { _axios } from '@/lib/axios'
 import CardReview from '@/components/layout/cardReview';
 import { useMovieStore } from '@/stores/useMovieStore';
 import { Pagination } from "@heroui/react";
@@ -10,31 +11,38 @@ import { BlurFade } from "@/components/ui/effects/blur-fade";
 import { useTranslation } from 'react-i18next';
 
 export default function ReviewPage() {
-    const { reviews, fetchReviews, isFetchingReviews } = useReviewStore();
     const { fetchAllMovies } = useMovieStore();
     const { t } = useTranslation();
     const [page, setPage] = useState<number>(1);
-
-    const uniqueMovieReviews = useMemo(() => {
-        const seenMovieIds = new Set<number>();
-        return reviews.filter((review) => {
-            if (seenMovieIds.has(review.movie_id)) return false;
-            seenMovieIds.add(review.movie_id);
-            return true;
-        });
-    }, [reviews]);
-
-    const totalPage = Math.max(1, Math.ceil(uniqueMovieReviews.length / 15));
-
-    const pagedReviews = useMemo(() => {
-        const startIndex = (page - 1) * 15;
-        return uniqueMovieReviews.slice(startIndex, startIndex + 15);
-    }, [uniqueMovieReviews, page]);
+    const [pagedReviews, setPagedReviews] = useState<Review[]>([]);
+    const [totalPage, setTotalPage] = useState<number>(1);
+    const [isFetchingReviews, setIsFetchingReviews] = useState<boolean>(true);
 
     useEffect(() => {
-        fetchReviews();
         fetchAllMovies();
-    }, [fetchReviews, fetchAllMovies]);
+    }, [fetchAllMovies]);
+
+    useEffect(() => {
+        let cancelled = false;
+        const loadReviews = async () => {
+            try {
+                setIsFetchingReviews(true);
+                const res = await _axios.get('/v1/review/get-paged', {
+                    params: { page, pageSize: 15 },
+                });
+                if (!cancelled && res.data) {
+                    setPagedReviews(res.data.items ?? res.data.Items ?? []);
+                    setTotalPage(Math.max(1, res.data.totalPages ?? res.data.TotalPages ?? 1));
+                }
+            } catch (error) {
+                console.error("Failed to fetch paged reviews:", error);
+            } finally {
+                if (!cancelled) setIsFetchingReviews(false);
+            }
+        };
+        loadReviews();
+        return () => { cancelled = true; };
+    }, [page]);
 
     return (
         <div className="min-h-screen bg-background pb-20">
@@ -69,9 +77,7 @@ export default function ReviewPage() {
                 ) : (
                     <div className="w-full flex flex-col gap-6">
                         {pagedReviews.map((review, index) => (
-                            <BlurFade key={review.review_id} delay={index * 0.05} inView>
-                                <CardReview review={review} index={index} />
-                            </BlurFade>
+                            <CardReview key={review.review_id} review={review} index={index} />
                         ))}
                     </div>
                 )}

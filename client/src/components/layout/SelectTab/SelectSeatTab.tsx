@@ -115,7 +115,7 @@ export function SelectSeatTab({
       } else {
         addToast({
           title: t('common.error'),
-          description: t('booking.seat_tab.already_locked'),
+          description: res.message || t('booking.seat_tab.already_locked'),
           color: "danger",
           variant: "flat"
         });

@@ -1,9 +1,15 @@
 using System.Diagnostics;
+using CinemaAPI.data;
+using CinemaAPI.Hubs;
 using CinemaAPI.Models;
 using CinemaAPI.Models.DTOs;
 using CinemaAPI.Services.Implementations;
 using CinemaAPI.Tests.TestInfrastructure;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Moq;
+using StackExchange.Redis;
 using Xunit;
 using LocationService = CinemaAPI.Services.Implementations.LocationService;
 
@@ -148,7 +154,7 @@ public class AdditionalServiceTests
             TestSeedData.CreateInventory(snackId: 2, cinemaId: 1));
         await context.SaveChangesAsync();
 
-        var service = new BookingService(context);
+        var service = new BookingService(context, new ShowTimeService(context));
 
         var booking = await service.CreateBookingWithSnacksAsync(new BookingCreateRequest
         {
@@ -169,51 +175,57 @@ public class AdditionalServiceTests
     }
 
     [Fact]
-    public async Task PaymentService_AddPayment_WithMissingBooking_Throws()
+    public async Task VnpayPaymentService_CreatePaymentUrl_WithMissingBooking_Throws()
     {
         using var factory = new SqliteTestDbContextFactory();
         await using var context = factory.CreateContext();
-        var service = new PaymentService(context);
+        var service = CreateVnpayPaymentService(context);
+        var request = new VnpayPaymentCreateRequest { booking_id = 999, method = VnpayPaymentType.VNPAYQR };
 
-        await Assert.ThrowsAsync<ArgumentException>(() => service.AddPayment(TestSeedData.CreatePayment(1, 999)));
+        var exception = await Assert.ThrowsAsync<Exception>(() => service.CreatePaymentUrlAsync(request, "127.0.0.1"));
+
+        Assert.Equal("Booking 999 not found.", exception.Message);
+        Assert.False(await context.VnpayPayments.AnyAsync());
     }
 
     [Fact]
-    public async Task PaymentService_AddUpdateDelete_Works()
+    public async Task VnpayPaymentService_CreatePaymentUrl_PersistsPendingPayment()
     {
         using var factory = new SqliteTestDbContextFactory();
         await using var context = factory.CreateContext();
         TestSeedData.SeedBookingData(context);
 
-        var service = new PaymentService(context);
+        var service = CreateVnpayPaymentService(context);
 
-        await service.AddPayment(new Payment
+        var result = await service.CreatePaymentUrlAsync(new VnpayPaymentCreateRequest
         {
             booking_id = 1,
-            amount = 120000,
-            method = PaymentType.BankTransfer,
-            status = PaymentStatus.Pending,
-            provider = "Bank",
-            transaction_code = "TXN-NEW",
-            paidAt = DateTime.UtcNow,
-        });
+            method = VnpayPaymentType.VNBANK,
+        }, "127.0.0.1");
 
-        var latestPayment = await context.Payments.OrderByDescending(item => item.payment_id).FirstAsync();
-
-        await service.UpdatePayment(latestPayment.payment_id, new PaymentUpdateRequest
-        {
-            status = PaymentStatus.Success,
-            provider = "Bank Updated",
-        });
-
-        var updated = await service.GetPaymentById(latestPayment.payment_id);
-        Assert.Equal(PaymentStatus.Success, updated!.status);
-        Assert.Equal("Bank Updated", updated.provider);
-
-        await service.DeletePayment(latestPayment.payment_id);
-        var deleted = await service.GetPaymentById(latestPayment.payment_id);
-        Assert.Null(deleted);
+        var payment = await service.GetPaymentByIdAsync(result.payment_id);
+        Assert.NotNull(payment);
+        Assert.Equal(1, payment.booking_id);
+        Assert.Equal(180000m, payment.amount);
+        Assert.Equal(VnpayPaymentType.VNBANK, payment.method);
+        Assert.Equal(VnpayPaymentStatus.Pending, payment.status);
+        Assert.Equal(result.txnRef, payment.vnp_TxnRef);
+        Assert.Equal(TimeSpan.FromMinutes(5), payment.vnp_ExpireDate - payment.vnp_CreateDate);
+        Assert.Contains($"vnp_TxnRef={result.txnRef}", result.paymentUrl);
+        Assert.Contains("vnp_BankCode=VNBANK", result.paymentUrl);
     }
+
+    private static VnpayPaymentService CreateVnpayPaymentService(AppDbContext context) => new(
+        context,
+        Options.Create(new VnpayConfig
+        {
+            vnp_TmnCode = "TEST",
+            vnp_HashSecret = "test-secret",
+            vnp_Url = "https://example.test/pay",
+            vnp_ReturnUrl = "https://example.test/return",
+        }),
+        Mock.Of<IConnectionMultiplexer>(),
+        Mock.Of<IHubContext<SeatLockHub>>());
 
     [Fact]
     public async Task LocationService_AddUpdateDelete_Works()
@@ -224,8 +236,9 @@ public class AdditionalServiceTests
         var service = new LocationService(context);
 
         await service.AddLocation(TestSeedData.CreateLocation(1, "Hue"));
-        var locations = await service.GetLocationById(1);
-        Assert.Single(locations);
+        var location = await service.GetLocationById(1);
+        Assert.NotNull(location);
+        Assert.Equal("Hue", location.city);
 
         await service.UpdateLocation(1, new Location
         {
@@ -233,11 +246,12 @@ public class AdditionalServiceTests
         });
 
         var updated = await service.GetLocationById(1);
-        Assert.Equal("Da Nang", updated[0]!.city);
+        Assert.NotNull(updated);
+        Assert.Equal("Da Nang", updated.city);
 
-        await service.DeleteLocation(1);
+        await service.HardDeleteLocation(1);
         var deleted = await service.GetLocationById(1);
-        Assert.Empty(deleted);
+        Assert.Null(deleted);
     }
 
     [Fact]
