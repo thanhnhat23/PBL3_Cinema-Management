@@ -7,9 +7,14 @@ import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
 import assert from 'node:assert/strict';
+import { localGateway, mixedLoad } from './mixed.mjs';
 
 const signalR = createRequire(new URL('../../client/package.json', import.meta.url))('@microsoft/signalr');
 const base = 'http://127.0.0.1:45319';
+const profile = process.argv[2]?.startsWith('--') ? process.argv[2].slice(2) : undefined;
+const mixed = profile !== undefined;
+if (mixed && !['browse', 'mixed', 'surge', 'cases'].includes(profile))
+  throw Error('Choose --browse, --mixed, --surge or --cases.');
 const tmp = mkdtempSync(join(tmpdir(), 'cinema-load-'));
 const database = join(tmp, 'db');
 const password = randomUUID();
@@ -36,6 +41,7 @@ async function wait(child, ready) {
   throw Error('Startup timed out');
 }
 const runDb = (...args) => execFileSync('dotnet', [dll('Bench'), ...args], opts);
+let gateway;
 try {
   for (const port of [43316, 46379, 45319]) {
     await new Promise((resolve, reject) => {
@@ -57,10 +63,19 @@ try {
     '--port', '46379', '--requirepass', password, '--loglevel', 'warning');
   runDb();
   assert.equal(redis.exitCode, null);
+  if (mixed) gateway = await localGateway(env);
   const api = start('dotnet', dll('CinemaAPI'), '--urls', base);
   await wait(api, async () => (await fetch(base + '/api/ping')).ok);
-  await benchmark(read('users'));
+  if (mixed) {
+    const report = await mixedLoad({ users: read('users'), signalR, base, gateway, profile,
+      metrics() { runDb('metrics', String(api.pid)); return read('metrics'); },
+      audit() { runDb('mixed'); return read('mixed'); }
+    });
+    console.log(JSON.stringify(report, null, 2));
+    if (process.argv[3]) writeFileSync(process.argv[3], JSON.stringify(report, null, 2) + '\n');
+  } else await benchmark(read('users'));
 } finally {
+  gateway?.close();
   if (children.length) {
     try {
       execFileSync('mysqladmin', ['--no-defaults', '-h127.0.0.1', '-P43316', '-uroot', 'shutdown'],

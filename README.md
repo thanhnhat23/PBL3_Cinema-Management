@@ -62,6 +62,20 @@ WEBSITE DEMO: https://milkywayyy.me
 
 ## 📊 Booking performance
 
+### From seat selection to payment
+
+We ran **nine bursts of 1,000 simulated users** across ten showtimes. Each burst started with the seat map and used a different mix of browsing, holds and checkout. MySQL and Redis checks covered 3,900 orders. MoMo and VNPAY were simulated locally.
+
+| Per 1,000 users | Orders | Payment attempts | Map to confirmation, p95¹ |
+|---|---:|---:|---:|
+| Browsing | 100 | 80 | 19.45 s |
+| Mixed | 450 | 400 | 8.78 s |
+| Checkout surge | 750 | 700 | 43.43 s |
+
+¹ Median of three runs per profile. Mixed bursts took 8.38–33.41 s overall. Separate replay tests exposed inconsistent payment and booking states when contradictory callbacks arrived. [See timings, resource usage and counterexamples](server/Bench/WORKLOADS.md).
+
+### Seat contention before payment
+
 **1,000 connected users competed for one seat.** Across 20 rounds and 20,000 requests, exactly one user secured the seat in each round. MySQL confirmed all 20 winning bookings.
 
 | Scenario with 1,000 users | Result | p95 latency |

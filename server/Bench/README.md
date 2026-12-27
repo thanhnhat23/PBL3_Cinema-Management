@@ -1,5 +1,7 @@
 # Seat booking load test
 
+For the three 1,000-user traffic profiles, payment simulations and callback controls, see [mixed workloads](WORKLOADS.md). The tests below isolate seat contention before payment.
+
 [Recorded results](results.json) · [Load generator](run.mjs) · [Test data and database checks](Program.cs)
 
 ## Can two orders claim the same seat?
