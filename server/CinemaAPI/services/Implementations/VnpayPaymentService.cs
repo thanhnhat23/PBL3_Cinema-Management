@@ -128,7 +128,6 @@ namespace CinemaAPI.Services.Implementations
             }
 
             var payment = await _dbContext.VnpayPayments
-                .Include(p => p.Booking)
                 .FirstOrDefaultAsync(p => p.vnp_TxnRef == txnRef);
 
             if (payment == null)
@@ -143,93 +142,28 @@ namespace CinemaAPI.Services.Implementations
                 };
             }
 
-            payment.vnp_ResponseCode = responseCode;
-            payment.vnp_TransactionNo = queryParams.TryGetValue("vnp_TransactionNo", out var transactionNo) ? transactionNo : null;
-            payment.vnp_BankCode = queryParams.TryGetValue("vnp_BankCode", out var bankCode) ? bankCode : null;
-            payment.vnp_SecureHash = secureHash;
-
-            if (payment.Booking != null)
+            if (payment.status == VnpayPaymentStatus.Pending)
             {
-                if (responseCode == "00")
+                var approved = responseCode == "00";
+                await PaymentCompletion.ApplyAsync(_dbContext, payment.booking_id, payment, approved, () =>
                 {
-                    payment.status = VnpayPaymentStatus.Success;
-                    payment.paid_at = DateTime.UtcNow;
-
-                    if (payment.Booking.status == BookingStatus.Pending)
-                    {
-                        payment.Booking.status = BookingStatus.Confirmed;
-                    }
-                }
-                else
-                {
-                    payment.status = VnpayPaymentStatus.Failed;
-
-                    if (payment.Booking.status == BookingStatus.Pending)
-                    {
-                        payment.Booking.status = BookingStatus.Cancelled;
-
-                        // Release seats linked to this booking immediately
-                        var showtimeSeats = await _dbContext.ShowTimeSeats
-                            .Where(sts => sts.booking_id == payment.Booking.booking_id)
-                            .ToListAsync();
-
-                        foreach (var sts in showtimeSeats)
-                        {
-                            sts.status = ShowTimeSeatStatus.Available;
-                            sts.booking_id = null;
-
-                            // Delete Redis lock key safely
-                            try
-                            {
-                                var redisDb = _redis.GetDatabase();
-                                var lockKey = $"seat_lock:{payment.Booking.showtime_id}:{sts.seat_id}";
-                                await redisDb.KeyDeleteAsync(lockKey);
-                            }
-                            catch (Exception redisEx)
-                            {
-                                Console.WriteLine($"[Vnpay Callback] Redis error while deleting lock key: {redisEx.Message}");
-                            }
-
-                            // Broadcast SignalR SeatUnlocked safely
-                            try
-                            {
-                                await _hubContext.Clients.Group(payment.Booking.showtime_id.ToString()).SendAsync("SeatUnlocked", new
-                                {
-                                    showtimeId = payment.Booking.showtime_id,
-                                    seatId = sts.seat_id
-                                });
-                            }
-                            catch (Exception signalrEx)
-                            {
-                                Console.WriteLine($"[Vnpay Callback] SignalR error while broadcasting SeatUnlocked: {signalrEx.Message}");
-                            }
-                        }
-                    }
-                }
-            }
-            else
-            {
-                // Fallback if booking was not eagerly loaded or is missing
-                if (responseCode == "00")
-                {
-                    payment.status = VnpayPaymentStatus.Success;
-                    payment.paid_at = DateTime.UtcNow;
-                }
-                else
-                {
-                    payment.status = VnpayPaymentStatus.Failed;
-                }
+                    payment.vnp_ResponseCode = responseCode;
+                    payment.vnp_TransactionNo = queryParams.GetValueOrDefault("vnp_TransactionNo");
+                    payment.vnp_BankCode = queryParams.GetValueOrDefault("vnp_BankCode");
+                    payment.vnp_SecureHash = secureHash;
+                    payment.status = approved ? VnpayPaymentStatus.Success : VnpayPaymentStatus.Failed;
+                    if (approved) payment.paid_at = DateTime.UtcNow;
+                }, _redis, _hubContext);
             }
 
-            await _dbContext.SaveChangesAsync();
-
+            var success = payment.status == VnpayPaymentStatus.Success;
             return new VnpayPaymentCallbackResult
             {
                 isValidSignature = true,
-                isSuccess = responseCode == "00",
+                isSuccess = success,
                 txnRef = txnRef,
-                responseCode = responseCode,
-                message = responseCode == "00" ? "Payment success" : "Payment failed",
+                responseCode = payment.vnp_ResponseCode ?? string.Empty,
+                message = success ? "Payment success" : "Payment failed",
                 status = payment.status
             };
         }

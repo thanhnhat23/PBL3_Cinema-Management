@@ -14,7 +14,7 @@ namespace CinemaAPI.Hubs
     {
         private readonly IConnectionMultiplexer _redis;
         private readonly AppDbContext _dbContext;
-        private static readonly string LuaUnlockScript = @"
+        internal const string LuaUnlockScript = @"
             if redis.call('get', KEYS[1]) == ARGV[1] then
                 return redis.call('del', KEYS[1])
             else
@@ -43,7 +43,7 @@ namespace CinemaAPI.Hubs
             var db = _redis.GetDatabase();
 
             // Find an active/connected Redis server from the endpoints list
-            IServer server = null;
+            IServer? server = null;
             foreach (var ep in _redis.GetEndPoints())
             {
                 try
@@ -67,16 +67,19 @@ namespace CinemaAPI.Hubs
             }
 
             var pattern = $"seat_lock:{showtimeId}:*";
-            var keys = server.Keys(pattern: pattern).ToList();
+            var reads = new List<(RedisKey Key, Task<RedisValueWithExpiry> Read)>();
+            await foreach (var key in server.KeysAsync(pattern: pattern))
+                reads.Add((key, db.StringGetWithExpiryAsync(key)));
 
-            foreach (var key in keys)
+            foreach (var (key, read) in reads)
             {
                 var seatIdStr = key.ToString().Split(':').Last();
-                var holder = await db.StringGetAsync(key);
+                var snapshot = await read;
+                var holder = snapshot.Value;
                 if (holder.HasValue)
                 {
                     // Retrieve remaining TTL
-                    var expiry = await db.KeyTimeToLiveAsync(key);
+                    var expiry = snapshot.Expiry;
                     var expiresAt = DateTime.UtcNow.Add(expiry ?? TimeSpan.FromMinutes(5));
 
                     lockedSeats.Add(new
@@ -121,8 +124,9 @@ namespace CinemaAPI.Hubs
             if (acquired)
             {
                 // Map connection to the locked seat for auto-release on disconnect
-                await db.SetAddAsync(connKey, $"{showtimeId}:{seatId}:{userId}");
-                await db.KeyExpireAsync(connKey, TimeSpan.FromMinutes(5));
+                await Task.WhenAll(
+                    db.SetAddAsync(connKey, $"{showtimeId}:{seatId}:{userId}"),
+                    db.KeyExpireAsync(connKey, TimeSpan.FromMinutes(5)));
 
                 var expiresAt = DateTime.UtcNow.AddMinutes(5);
 

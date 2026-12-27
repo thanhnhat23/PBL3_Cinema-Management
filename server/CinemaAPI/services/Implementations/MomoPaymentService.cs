@@ -147,7 +147,6 @@ namespace CinemaAPI.Services.Implementations
             var isValid = string.Equals(signature, computedSignature, StringComparison.OrdinalIgnoreCase);
 
             var payment = await _dbContext.MomoPayments
-                .Include(p => p.Booking)
                 .FirstOrDefaultAsync(p => p.orderId == orderId);
 
             if (payment == null)
@@ -161,96 +160,27 @@ namespace CinemaAPI.Services.Implementations
                 };
             }
 
-            if (isValid)
+            if (isValid && payment.status == MomoPaymentStatus.Pending)
             {
-                payment.transId = transId;
-                payment.resultCode = resultCode;
-                payment.message = message;
-                payment.signature = signature;
-
-                if (payment.Booking != null)
+                var approved = resultCode == 0;
+                await PaymentCompletion.ApplyAsync(_dbContext, payment.booking_id, payment, approved, () =>
                 {
-                    if (resultCode == 0)
-                    {
-                        payment.status = MomoPaymentStatus.Success;
-                        payment.paidAt = DateTime.UtcNow;
-
-                        if (payment.Booking.status == BookingStatus.Pending)
-                        {
-                            payment.Booking.status = BookingStatus.Confirmed;
-                        }
-                    }
-                    else
-                    {
-                        payment.status = MomoPaymentStatus.Failed;
-
-                        if (payment.Booking.status == BookingStatus.Pending)
-                        {
-                            payment.Booking.status = BookingStatus.Cancelled;
-
-                            // Release seats linked to this booking immediately
-                            var showtimeSeats = await _dbContext.ShowTimeSeats
-                                .Where(sts => sts.booking_id == payment.Booking.booking_id)
-                                .ToListAsync();
-
-                            foreach (var sts in showtimeSeats)
-                            {
-                                sts.status = ShowTimeSeatStatus.Available;
-                                sts.booking_id = null;
-
-                                // Delete Redis lock key safely
-                                try
-                                {
-                                    var redisDb = _redis.GetDatabase();
-                                    var lockKey = $"seat_lock:{payment.Booking.showtime_id}:{sts.seat_id}";
-                                    await redisDb.KeyDeleteAsync(lockKey);
-                                }
-                                catch (Exception redisEx)
-                                {
-                                    Console.WriteLine($"[Momo Callback] Redis error while deleting lock key: {redisEx.Message}");
-                                }
-
-                                // Broadcast SignalR SeatUnlocked safely
-                                try
-                                {
-                                    await _hubContext.Clients.Group(payment.Booking.showtime_id.ToString()).SendAsync("SeatUnlocked", new
-                                    {
-                                        showtimeId = payment.Booking.showtime_id,
-                                        seatId = sts.seat_id
-                                    });
-                                }
-                                catch (Exception signalrEx)
-                                {
-                                    Console.WriteLine($"[Momo Callback] SignalR error while broadcasting SeatUnlocked: {signalrEx.Message}");
-                                }
-                            }
-                        }
-                    }
-                }
-                else
-                {
-                    // Fallback if booking was not eagerly loaded or is missing
-                    if (resultCode == 0)
-                    {
-                        payment.status = MomoPaymentStatus.Success;
-                        payment.paidAt = DateTime.UtcNow;
-                    }
-                    else
-                    {
-                        payment.status = MomoPaymentStatus.Failed;
-                    }
-                }
-
-                await _dbContext.SaveChangesAsync();
+                    payment.transId = transId;
+                    payment.resultCode = resultCode;
+                    payment.message = message;
+                    payment.signature = signature;
+                    payment.status = approved ? MomoPaymentStatus.Success : MomoPaymentStatus.Failed;
+                    if (approved) payment.paidAt = DateTime.UtcNow;
+                }, _redis, _hubContext);
             }
 
             return new MomoPaymentCallbackResult
             {
                 isValidSignature = isValid,
-                isSuccess = isValid && resultCode == 0,
+                isSuccess = isValid && payment.status == MomoPaymentStatus.Success,
                 orderId = orderId,
-                message = message,
-                resultCode = resultCode,
+                message = isValid ? payment.message : "Invalid signature",
+                resultCode = isValid ? payment.resultCode : null,
                 status = payment.status
             };
         }
