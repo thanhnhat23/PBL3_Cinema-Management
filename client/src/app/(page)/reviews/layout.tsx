@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
     title: "Đánh giá phim | MilkyWayyy Cinema",
     description: "Theo dõi đánh giá phim mới nhất từ cộng đồng người dùng MilkyWayyy Cinema.",
     images: ["https://i.pinimg.com/736x/94/60/cb/9460cb02305f3f1e50afab287c93df1e.jpg"],
-    url: "https://milkywayyy.me/reviews",
+    url: `${SITE_URL}/reviews`,
     type: "website",
   },
 

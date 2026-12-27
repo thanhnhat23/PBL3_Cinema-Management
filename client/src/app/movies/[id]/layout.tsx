@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import type { Metadata } from "next";
 
 type MovieSeo = {
@@ -56,7 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const imageUrl = movie.poster_path
     ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
-    : "https://milkywayyy.me/logo.png";
+    : `${SITE_URL}/logo.png`;
   const canonical = `/movies/${id}`;
 
   return {
@@ -68,7 +69,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title: `${movie.title} | MilkyWayyy Cinema`,
       description: description,
-      url: `https://milkywayyy.me${canonical}`,
+      url: `${SITE_URL}${canonical}`,
       type: "video.movie",
       images: [{ url: imageUrl }],
     },

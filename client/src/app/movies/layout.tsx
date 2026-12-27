@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Phim | MilkyWayyy Cinema",
     description: "Khám phá phim đang chiếu, sắp chiếu và phim phổ biến tại MilkyWayyy Cinema.",
-    url: "https://milkywayyy.me/movies",
+    url: `${SITE_URL}/movies`,
     type: "website",
     images: ["https://i.pinimg.com/1200x/77/27/30/772730bb91978c874dcc1c8e08fe7f96.jpg"],
   },
