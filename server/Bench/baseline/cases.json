@@ -1,0 +1,305 @@
+{
+  "otherUserCannotRelease": {
+    "observed": [
+      false,
+      false
+    ],
+    "expected": [
+      false,
+      false
+    ],
+    "pass": true
+  },
+  "sameSeatDifferentShow": {
+    "observed": true,
+    "expected": true,
+    "pass": true
+  },
+  "ownerReleaseAndReacquire": {
+    "observed": [
+      true,
+      true
+    ],
+    "expected": [
+      true,
+      true
+    ],
+    "pass": true
+  },
+  "disconnectBeforeOrder": {
+    "observed": {
+      "order": null,
+      "lock": -1
+    },
+    "expected": {
+      "order": null,
+      "lock": -1
+    },
+    "pass": true
+  },
+  "disconnectPending": {
+    "observed": {
+      "order": 1,
+      "lock": 0
+    },
+    "expected": {
+      "order": 1,
+      "lock": 0
+    },
+    "pass": true
+  },
+  "multiSeatAtomicRollback": {
+    "observed": [
+      true,
+      null,
+      1
+    ],
+    "expected": [
+      true,
+      null,
+      1
+    ],
+    "pass": true
+  },
+  "twoFreeSeats": {
+    "observed": [
+      true,
+      true
+    ],
+    "expected": [
+      true,
+      true
+    ],
+    "pass": true
+  },
+  "momo_repeat_initial": {
+    "observed": {
+      "booking": "confirmed",
+      "payment": "success",
+      "linked": true,
+      "held": true
+    },
+    "expected": {
+      "booking": "confirmed",
+      "payment": "success",
+      "linked": true,
+      "held": true
+    },
+    "pass": true
+  },
+  "momo_lateDecline_initial": {
+    "observed": {
+      "booking": "confirmed",
+      "payment": "success",
+      "linked": true,
+      "held": true
+    },
+    "expected": {
+      "booking": "confirmed",
+      "payment": "success",
+      "linked": true,
+      "held": true
+    },
+    "pass": true
+  },
+  "momo_lateSuccess_initial": {
+    "observed": {
+      "booking": "cancelled",
+      "payment": "failed",
+      "linked": false,
+      "held": false
+    },
+    "expected": {
+      "booking": "cancelled",
+      "payment": "failed",
+      "linked": false,
+      "held": false
+    },
+    "pass": true
+  },
+  "momo_invalid_initial": {
+    "observed": {
+      "booking": "pending",
+      "payment": "pending",
+      "linked": true,
+      "held": true
+    },
+    "expected": {
+      "booking": "pending",
+      "payment": "pending",
+      "linked": true,
+      "held": true
+    },
+    "pass": true
+  },
+  "vnpay_repeat_initial": {
+    "observed": {
+      "booking": "confirmed",
+      "payment": "success",
+      "linked": true,
+      "held": true
+    },
+    "expected": {
+      "booking": "confirmed",
+      "payment": "success",
+      "linked": true,
+      "held": true
+    },
+    "pass": true
+  },
+  "vnpay_lateDecline_initial": {
+    "observed": {
+      "booking": "confirmed",
+      "payment": "success",
+      "linked": true,
+      "held": true
+    },
+    "expected": {
+      "booking": "confirmed",
+      "payment": "success",
+      "linked": true,
+      "held": true
+    },
+    "pass": true
+  },
+  "vnpay_lateSuccess_initial": {
+    "observed": {
+      "booking": "cancelled",
+      "payment": "failed",
+      "linked": false,
+      "held": false
+    },
+    "expected": {
+      "booking": "cancelled",
+      "payment": "failed",
+      "linked": false,
+      "held": false
+    },
+    "pass": true
+  },
+  "vnpay_invalid_initial": {
+    "observed": {
+      "booking": "pending",
+      "payment": "pending",
+      "linked": true,
+      "held": true
+    },
+    "expected": {
+      "booking": "pending",
+      "payment": "pending",
+      "linked": true,
+      "held": true
+    },
+    "pass": true
+  },
+  "momo_repeat": {
+    "observed": {
+      "booking": "confirmed",
+      "payment": "success",
+      "linked": true,
+      "held": true
+    },
+    "expected": {
+      "booking": "confirmed",
+      "payment": "success",
+      "linked": true,
+      "held": true
+    },
+    "pass": true
+  },
+  "momo_repeatPreservesPaidTime": {
+    "observed": false,
+    "expected": true,
+    "pass": false
+  },
+  "momo_lateDecline": {
+    "observed": {
+      "booking": "confirmed",
+      "payment": "failed",
+      "linked": true,
+      "held": true
+    },
+    "expected": {
+      "booking": "confirmed",
+      "payment": "success",
+      "linked": true,
+      "held": true
+    },
+    "pass": false
+  },
+  "momo_lateSuccess": {
+    "observed": {
+      "booking": "cancelled",
+      "payment": "success",
+      "linked": false,
+      "held": false
+    },
+    "expected": {
+      "booking": "cancelled",
+      "payment": "failed",
+      "linked": false,
+      "held": false
+    },
+    "pass": false
+  },
+  "momo_reacquireAfterDecline": {
+    "observed": true,
+    "expected": true,
+    "pass": true
+  },
+  "vnpay_repeat": {
+    "observed": {
+      "booking": "confirmed",
+      "payment": "success",
+      "linked": true,
+      "held": true
+    },
+    "expected": {
+      "booking": "confirmed",
+      "payment": "success",
+      "linked": true,
+      "held": true
+    },
+    "pass": true
+  },
+  "vnpay_repeatPreservesPaidTime": {
+    "observed": false,
+    "expected": true,
+    "pass": false
+  },
+  "vnpay_lateDecline": {
+    "observed": {
+      "booking": "confirmed",
+      "payment": "failed",
+      "linked": true,
+      "held": true
+    },
+    "expected": {
+      "booking": "confirmed",
+      "payment": "success",
+      "linked": true,
+      "held": true
+    },
+    "pass": false
+  },
+  "vnpay_lateSuccess": {
+    "observed": {
+      "booking": "cancelled",
+      "payment": "success",
+      "linked": false,
+      "held": false
+    },
+    "expected": {
+      "booking": "cancelled",
+      "payment": "failed",
+      "linked": false,
+      "held": false
+    },
+    "pass": false
+  },
+  "vnpay_reacquireAfterDecline": {
+    "observed": true,
+    "expected": true,
+    "pass": true
+  }
+}

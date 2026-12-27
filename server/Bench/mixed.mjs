@@ -83,7 +83,8 @@ export async function mixedLoad({ users, signalR, base, gateway, metrics, audit,
     if (label) record(label, start);
     return data;
   }
-  const clients = users.slice(0, profile === 'cases' ? 2 : attempts * 10).map(() => {
+  const clientCount = profile === 'cases' ? 2 : profile === 'races' ? 40 : attempts * 10;
+  const clients = users.slice(0, clientCount).map(() => {
     const hub = new signalR.HubConnectionBuilder().configureLogging(signalR.LogLevel.Warning)
       .withUrl(base + '/seatlockhub', { skipNegotiation: true, transport: signalR.HttpTransportType.WebSockets })
       .build();
@@ -156,6 +157,10 @@ export async function mixedLoad({ users, signalR, base, gateway, metrics, audit,
   }
 
   try {
+    if (profile === 'races') {
+      const { callbackRaces } = await import('./cases.mjs');
+      return await callbackRaces({ clients, change, http, gateway, users, audit });
+    }
     if (profile === 'cases') {
       const { cases } = await import('./cases.mjs');
       return await cases({ clients, change, http, gateway, users, audit });

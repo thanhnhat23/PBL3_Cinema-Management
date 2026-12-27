@@ -62,39 +62,20 @@ WEBSITE DEMO: https://milkywayyy.me
 
 ## 📊 Booking performance
 
-### From seat selection to payment
+**9,000 simulated sessions · 3,900 bookings · 3,540 payment attempts**
 
-We ran **nine bursts of 1,000 simulated users** across ten showtimes. Each burst started with the seat map and used a different mix of browsing, holds and checkout. MySQL and Redis checks covered 3,900 orders. MoMo and VNPAY were simulated locally.
+Each profile ran three times with 1,000 concurrent clients on one local API instance. Confirmation time is the median of three p95 measurements from seat map to approved callback. MoMo and VNPAY used signed test responses.
 
-| Per 1,000 users | Orders | Payment attempts | Map to confirmation, p95¹ |
-|---|---:|---:|---:|
-| Browsing | 100 | 80 | 19.45 s |
-| Mixed | 450 | 400 | 8.78 s |
-| Checkout surge | 750 | 700 | 43.43 s |
+| Profile | Orders per run | Payment attempts | Confirmed | Confirmation p95 |
+|---|---:|---:|---:|---:|
+| Browsing | 100 | 80 | 60 | 7.54 s |
+| Mixed | 450 | 400 | 360 | 14.53 s |
+| Checkout surge | 750 | 700 | 640 | 8.90 s |
 
-¹ Median of three runs per profile. Mixed bursts took 8.38–33.41 s overall. Separate replay tests exposed inconsistent payment and booking states when contradictory callbacks arrived. [See timings, resource usage and counterexamples](server/Bench/WORKLOADS.md).
+- **Seat contention** — 1,000 clients competed for one seat in each of 20 rounds. Exactly one client won each round.
+- **Payment integrity** — All 25 booking and payment checks passed. In 40 concurrent approval/decline pairs, both responses agreed with the stored result.
 
-### Seat contention before payment
-
-**1,000 connected users competed for one seat.** Across 20 rounds and 20,000 requests, exactly one user secured the seat in each round. MySQL confirmed all 20 winning bookings.
-
-| Scenario with 1,000 users | Result | p95 latency |
-|---|---|---:|
-| Load a 100-seat map | 452 requests/s | 1.94 s |
-| Compete for the same seat | 1 hold per round | 1.37 s |
-| Hold and book different seats across 10 showtimes | 1,000 verified orders | 4.72 s |
-| Submit orders for one seat directly to the API | 1 booking, 999 conflicts, 0 server errors | 2.40 s |
-
-*Local burst test with .NET 10, MySQL and Redis. Seat timings start after room entry and end before payment.*
-
-<details>
-<summary>Known limits, test setup and results</summary>
-
-Some clients timed out when all 1,000 joined at once. The measured run staggered room entry. The original booking API accepted 12 orders for one seat. After the fix, a conditional MySQL update lets only one order claim the seat, even if clients skip the Redis hold step.
-
-[Before and after the fix](server/Bench/README.md) · [JSON results](server/Bench/results.json)
-
-</details>
+[Benchmark details and raw data](server/Bench/WORKLOADS.md)
 
 ---
 

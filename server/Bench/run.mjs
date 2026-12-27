@@ -13,8 +13,8 @@ const signalR = createRequire(new URL('../../client/package.json', import.meta.u
 const base = 'http://127.0.0.1:45319';
 const profile = process.argv[2]?.startsWith('--') ? process.argv[2].slice(2) : undefined;
 const mixed = profile !== undefined;
-if (mixed && !['browse', 'mixed', 'surge', 'cases'].includes(profile))
-  throw Error('Choose --browse, --mixed, --surge or --cases.');
+if (mixed && !['browse', 'mixed', 'surge', 'cases', 'races'].includes(profile))
+  throw Error('Choose --browse, --mixed, --surge, --cases or --races.');
 const tmp = mkdtempSync(join(tmpdir(), 'cinema-load-'));
 const database = join(tmp, 'db');
 const password = randomUUID();
@@ -73,6 +73,8 @@ try {
     });
     console.log(JSON.stringify(report, null, 2));
     if (process.argv[3]) writeFileSync(process.argv[3], JSON.stringify(report, null, 2) + '\n');
+    if (profile === 'cases' && Object.values(report).some(test => !test.pass))
+      throw Error('A control failed. See the expected and observed values above.');
   } else await benchmark(read('users'));
 } finally {
   gateway?.close();

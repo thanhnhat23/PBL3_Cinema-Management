@@ -73,6 +73,7 @@ export async function cases({ clients, change, http, gateway, users, audit }) {
     const repeat = f.scenario === 'repeat';
     const reply = await http(null, repeat ? f.callback : gateway.callback(f.payment,f.booking_id,cancelled));
     assert.equal(reply.isValidSignature,true);
+    assert.equal(reply.isSuccess, !cancelled, 'Reply must reflect the stored outcome');
   }
   const after = audit();
   for (const f of fixtures) {
@@ -87,5 +88,45 @@ export async function cases({ clients, change, http, gateway, users, audit }) {
       check(f.provider + '_reacquireAfterDecline', await hold(1,f.show,f.seat), true);
     }
   }
+  return report;
+}
+
+// Pair an approval with a decline for each payment. Either may commit first.
+export async function callbackRaces({ clients, change, http, gateway, users, audit }) {
+  const fixtures = await Promise.all(clients.map(async (client, i) => {
+    await client.start();
+    const seat = i + 1;
+    assert.ok((await change(i, 1, seat, 'Lock')).success);
+    const { booking_id } = await http(null, 'booking/create',
+      { user_id: users[i], showtime_id: 1, seat_ids: [seat] });
+    const provider = i % 2 ? 'momo' : 'vnpay';
+    const payment = provider === 'momo'
+      ? await http(null, 'momoPayment/create', { booking_id, requestType: 'captureWallet' })
+      : await http(null, 'vnpayPayment/create-url', { booking_id, method: 'VNPAYQR' });
+    return { provider, booking_id, payment, seat, user: users[i] };
+  }));
+  const results = await Promise.all(fixtures.map(async ({payment, booking_id}, i) => {
+    const approveFirst = i % 4 < 2;
+    const responses = await Promise.all([approveFirst, !approveFirst].map(outcome =>
+      http(null, gateway.callback(payment, booking_id, outcome))));
+    assert.ok(responses.every(r => r.isValidSignature));
+    assert.equal(responses[0].isSuccess, responses[1].isSuccess);
+    return responses[0].isSuccess;
+  }));
+  const db = audit();
+  const report = { momo: { confirmed: 0, cancelled: 0 }, vnpay: { confirmed: 0, cancelled: 0 } };
+  fixtures.forEach(({provider, booking_id, seat, user}, i) => {
+    const success = results[i];
+    const booking = db.bookings.find(b => b.booking_id === booking_id);
+    const payment = db[provider].find(p => p.booking_id === booking_id);
+    const ix = db.seats.findIndex(s => s.showtime_id === 1 && s.seat_id === seat);
+    assert.equal(booking.user_id, user);
+    assert.equal(booking.status, success ? 1 : 2);
+    assert.equal(payment.status, success ? 1 : 2);
+    assert.equal(Boolean(payment.paid), success);
+    assert.equal(db.seats[ix].booking_id, success ? booking_id : null);
+    assert.equal(db.holds[ix], success ? user : null);
+    report[provider][success ? 'confirmed' : 'cancelled']++;
+  });
   return report;
 }

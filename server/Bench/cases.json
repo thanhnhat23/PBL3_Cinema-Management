@@ -208,14 +208,14 @@
     "pass": true
   },
   "momo_repeatPreservesPaidTime": {
-    "observed": false,
+    "observed": true,
     "expected": true,
-    "pass": false
+    "pass": true
   },
   "momo_lateDecline": {
     "observed": {
       "booking": "confirmed",
-      "payment": "failed",
+      "payment": "success",
       "linked": true,
       "held": true
     },
@@ -225,12 +225,12 @@
       "linked": true,
       "held": true
     },
-    "pass": false
+    "pass": true
   },
   "momo_lateSuccess": {
     "observed": {
       "booking": "cancelled",
-      "payment": "success",
+      "payment": "failed",
       "linked": false,
       "held": false
     },
@@ -240,7 +240,7 @@
       "linked": false,
       "held": false
     },
-    "pass": false
+    "pass": true
   },
   "momo_reacquireAfterDecline": {
     "observed": true,
@@ -263,14 +263,14 @@
     "pass": true
   },
   "vnpay_repeatPreservesPaidTime": {
-    "observed": false,
+    "observed": true,
     "expected": true,
-    "pass": false
+    "pass": true
   },
   "vnpay_lateDecline": {
     "observed": {
       "booking": "confirmed",
-      "payment": "failed",
+      "payment": "success",
       "linked": true,
       "held": true
     },
@@ -280,12 +280,12 @@
       "linked": true,
       "held": true
     },
-    "pass": false
+    "pass": true
   },
   "vnpay_lateSuccess": {
     "observed": {
       "booking": "cancelled",
-      "payment": "success",
+      "payment": "failed",
       "linked": false,
       "held": false
     },
@@ -295,7 +295,7 @@
       "linked": false,
       "held": false
     },
-    "pass": false
+    "pass": true
   },
   "vnpay_reacquireAfterDecline": {
     "observed": true,
