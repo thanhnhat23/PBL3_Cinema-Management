@@ -18,6 +18,52 @@ namespace CinemaAPI.Tests;
 public class AdditionalServiceTests
 {
     [Fact]
+    public async Task SeatMapReads_SharesOnlyOverlappingRequestsForTheSameShow()
+    {
+        var reads = new SeatMapReads();
+        var service = new Mock<CinemaAPI.Services.Interfaces.IShowTimeService>();
+        var loading = new TaskCompletionSource<ShowTime?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        service.SetupSequence(s => s.GetShowTimeById(1))
+            .Returns(loading.Task)
+            .ThrowsAsync(new InvalidOperationException())
+            .ReturnsAsync(TestSeedData.CreateShowTime());
+        service.Setup(s => s.GetShowTimeById(2)).ReturnsAsync(TestSeedData.CreateShowTime(2));
+        var first = reads.GetAsync(1, service.Object);
+        var second = reads.GetAsync(1, service.Object);
+        Assert.Equal(2, (await reads.GetAsync(2, service.Object))!.showtime_id);
+        service.Verify(s => s.GetShowTimeById(1), Times.Once);
+        loading.SetResult(TestSeedData.CreateShowTime());
+        Assert.Same(await first, await second);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => reads.GetAsync(1, service.Object));
+        Assert.NotSame(await first, await reads.GetAsync(1, service.Object));
+    }
+
+    [Fact]
+    public async Task SeatMapAndBooking_UseSlotOverrideAndRoomFallback()
+    {
+        using var factory = new SqliteTestDbContextFactory();
+        await using var db = factory.CreateContext();
+        TestSeedData.SeedBaseCatalog(db);
+        var user = TestSeedData.CreateUser();
+        var show = TestSeedData.CreateShowTime();
+        show.slot_id = 1;
+        db.AddRange(user, show, new ShowTimeSlot { slot_id = 1 },
+            new ShowTimePrice { slot_id = 1, type_id = 2, base_price = 160000 });
+        foreach (var id in new[] { 1, 2 })
+        {
+            db.Add(new Seat { seat_id = id, room_id = 1, type_id = id, column_index = id, seat_code = $"A{id}" });
+            db.Add(new ShowTimeSeat { seat_id = id, showtime_id = 1 });
+        }
+        await db.SaveChangesAsync();
+        var shows = new ShowTimeService(db);
+        var map = await shows.GetShowTimeById(1);
+        Assert.Equal(260000m, map!.ShowTimeSeats.Sum(s => s.Price));
+        var order = await new BookingService(db, shows).CreateBookingWithSnacksAsync(new BookingCreateRequest
+            { showtime_id = 1, user_id = user.user_id.ToString(), seat_ids = [1, 2] });
+        Assert.Equal(260000m, order.finalAmount);
+    }
+
+    [Fact]
     public async Task BookingConflict_PreservesOriginalOrderAndRollsBackOtherSeats()
     {
         using var factory = new SqliteTestDbContextFactory();

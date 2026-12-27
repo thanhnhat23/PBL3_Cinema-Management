@@ -11,11 +11,12 @@ namespace CinemaAPI.Controllers
     public class showtimeController : ControllerBase
     {
         private readonly IShowTimeService _showTimeService;
-// removed _showTimeDeleteService
+        private readonly SeatMapReads _reads;
 
-        public showtimeController(IShowTimeService showTimeService)
+        public showtimeController(IShowTimeService showTimeService, SeatMapReads reads)
         {
             _showTimeService = showTimeService;
+            _reads = reads;
         }
 
         [HttpGet("get-all")]
@@ -37,7 +38,7 @@ namespace CinemaAPI.Controllers
         {
             try
             {
-                var item = await _showTimeService.GetShowTimeById(id);
+                var item = await _reads.GetAsync(id, _showTimeService);
                 if (item == null) return NotFound("Showtime not found");
                 return Ok(item);
             }

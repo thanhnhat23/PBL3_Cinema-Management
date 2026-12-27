@@ -91,26 +91,17 @@ namespace CinemaAPI.Services.Implementations
                 throw new Exception("Invalid user_id format");
 
             var showTime = await _dbContext.ShowTimes
+                .AsNoTracking()
                 .Include(st => st.Room)
+                .Include(st => st.Slot).ThenInclude(slot => slot!.ShowTimePrices)
                 .FirstOrDefaultAsync(st => st.showtime_id == request.showtime_id);
 
             if (showTime == null)
                 throw new Exception("Showtime not found");
 
             // Calculate seat prices if seat_ids provided
-            decimal seatTotalAmount = 0;
             var seatIds = request.seat_ids ?? new List<int>();
-            if (seatIds.Count > 0)
-            {
-                foreach (var seatId in seatIds)
-                {
-                    var effectivePrice = await _showTimeService.GetEffectiveSeatPrice(request.showtime_id, seatId);
-                    if (effectivePrice.HasValue)
-                        seatTotalAmount += effectivePrice.Value;
-                    else
-                        throw new Exception($"Cannot resolve price for seat {seatId}");
-                }
-            }
+            var seatTotalAmount = await _showTimeService.GetSeatTotalAsync(showTime, seatIds);
 
             var snackRequests = (request.snacks ?? new List<BookingSnackRequest>())
                 .Where(item => item.quantity > 0)

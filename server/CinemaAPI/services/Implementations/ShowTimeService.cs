@@ -45,18 +45,6 @@ namespace CinemaAPI.Services.Implementations
                 .AsSplitQuery()
                 .FirstOrDefaultAsync(st => st.showtime_id == showtime_id);
 
-            if (showTime != null)
-            {
-                // Populate effective prices for each seat
-                if (showTime.ShowTimeSeats != null)
-                {
-                    foreach (var sts in showTime.ShowTimeSeats)
-                    {
-                        sts.Price = await GetEffectiveSeatPriceInternal(showTime, sts.Seat);
-                    }
-                }
-            }
-
             if (showTime != null && (showTime.ShowTimeSeats == null || !showTime.ShowTimeSeats.Any()))
             {
                 // Self-healing: if seats are missing, populate them now
@@ -93,62 +81,42 @@ namespace CinemaAPI.Services.Implementations
                 }
             }
 
+            if (showTime?.ShowTimeSeats != null)
+            {
+                foreach (var row in showTime.ShowTimeSeats)
+                    row.Price = SeatPrice(showTime, row.Seat.type_id);
+            }
             return showTime;
+        }
+
+        // Both callers load the room and slot prices up front.
+        private static decimal SeatPrice(ShowTime show, int typeId)
+        {
+            var price = show.Slot?.ShowTimePrices.FirstOrDefault(p => p.type_id == typeId);
+            if (price?.base_price > 0) return price.base_price;
+            return show.Room?.price > 0 ? show.Room.price : 50000m;
+        }
+
+        internal async Task<decimal> GetSeatTotalAsync(ShowTime show, List<int> ids)
+        {
+            if (ids.Count == 0) return 0;
+            var types = await _dbContext.Seats
+                .Where(s => s.room_id == show.room_id && ids.Contains(s.seat_id))
+                .Select(s => s.type_id).ToListAsync();
+            if (types.Count != ids.Count) throw new SeatUnavailableException();
+            return types.Sum(type => SeatPrice(show, type));
         }
 
         public async Task<decimal?> GetEffectiveSeatPrice(int showtime_id, int seat_id)
         {
-            var st = await _dbContext.ShowTimes
-                .AsNoTracking()
+            var show = await _dbContext.ShowTimes.AsNoTracking()
                 .Include(s => s.Room)
-                .Include(s => s.Slot)
-                    .ThenInclude(sl => sl!.ShowTimePrices)
+                .Include(s => s.Slot).ThenInclude(slot => slot!.ShowTimePrices)
                 .FirstOrDefaultAsync(s => s.showtime_id == showtime_id);
-
-            if (st == null) return null;
-
-            var seat = await _dbContext.Seats
-                .AsNoTracking()
-                .Include(s => s.SeatType)
-                .FirstOrDefaultAsync(s => s.seat_id == seat_id);
-            
-            if (seat == null) return null;
-
-            return await GetEffectiveSeatPriceInternal(st, seat);
-        }
-
-        private async Task<decimal> GetEffectiveSeatPriceInternal(ShowTime st, Seat seat)
-        {
-            int seatTypeId = seat.type_id;
-
-            // Priority 1: Check for ShowTimePrice defined for the SLOT (Absolute Override)
-            if (st.Slot != null && st.Slot.ShowTimePrices != null)
-            {
-                var slotPrice = st.Slot.ShowTimePrices.FirstOrDefault(p => p.type_id == seatTypeId);
-                if (slotPrice != null && slotPrice.base_price > 0)
-                    return slotPrice.base_price;
-            }
-            else if (st.slot_id.HasValue)
-            {
-                var slotPrice = await _dbContext.ShowTimePrices
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(p => p.slot_id == st.slot_id.Value && p.type_id == seatTypeId);
-                
-                if (slotPrice != null && slotPrice.base_price > 0)
-                    return slotPrice.base_price;
-            }
-
-            // Priority 2: Relative to ROOM price
-            decimal baseRoomPrice = (st.Room != null && st.Room.price > 0) ? st.Room.price : 50000m;
-            
-            // Multiplier based on Seat Type
-            decimal multiplier = 1.0m;
-            if (seat.SeatType != null && seat.SeatType.type_name == SeatEnum.Couple)
-            {
-                multiplier = 1.0m;
-            }
-
-            return baseRoomPrice * multiplier;
+            if (show == null) return null;
+            var type = await _dbContext.Seats.Where(s => s.seat_id == seat_id && s.room_id == show.room_id)
+                .Select(s => (int?)s.type_id).SingleOrDefaultAsync();
+            return type.HasValue ? SeatPrice(show, type.Value) : null;
         }
 
         public async Task AddShowTime(ShowTime showTime)
