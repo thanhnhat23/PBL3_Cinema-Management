@@ -1,0 +1,3 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(name = "seat_claim", deps = ["@rattle//library/std"])

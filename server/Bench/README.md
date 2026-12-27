@@ -23,6 +23,8 @@ The [regression test](../CinemaAPI.Tests/AdditionalServiceTests.cs) also checks 
 dotnet test server/CinemaAPI.Tests -c Release --filter BookingConflict
 ```
 
+The [seat ownership model](../../verification/seat_claim/README.md) describes the first-writer rule and its verification scope.
+
 ## How to reproduce
 
 The two runs used [a4f5be8](https://github.com/thanhnhat23/PBL3_Cinema-Management/commit/a4f5be8) and [abf104b](https://github.com/thanhnhat23/PBL3_Cinema-Management/commit/abf104b) on Windows with an Intel Core i5-12450HX (12 logical processors). Node.js 24.13.0, one .NET 10 Release API process, MySQL 8.0.44 and Redis 8.12.2 shared the same machine. Redis stored seat holds. SignalR used WebSockets without a Redis backplane.
