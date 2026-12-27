@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "@/lib/config";
 import { SITE_URL } from "@/lib/site";
 import type { Metadata } from "next";
 
@@ -12,11 +13,7 @@ type Props = {
   params: Promise<{ id: string }>;
 };
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL
-  ? `${process.env.NEXT_PUBLIC_API_URL}/api`
-  : process.env.NODE_ENV === "development"
-    ? "http://localhost:5143/api"
-    : "https://cinema-api-vetv.onrender.com/api";
+const API_BASE = `${API_BASE_URL}/api`;
 
 const truncate = (text: string, max = 160) => {
   if (text.length <= max) return text;

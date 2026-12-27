@@ -1,5 +1,6 @@
 "use client";
 
+import { API_BASE_URL } from "@/lib/config";
 import { useTranslation } from "react-i18next";
 import { RefreshCw, AlertTriangle, Settings, Film, Ticket, Camera, Tv, Monitor } from "lucide-react";
 import Image from "next/image";
@@ -14,10 +15,7 @@ export default function MaintenancePage() {
   useEffect(() => {
     const checkHealth = async () => {
       try {
-        const apiUrl = process.env.NEXT_PUBLIC_API_URL || 
-                      (process.env.NODE_ENV === 'development' ? 'http://localhost:5143' : 'https://cinema-api-vetv.onrender.com');
-        
-        const response = await fetch(`${apiUrl}/api/ping`, { 
+        const response = await fetch(`${API_BASE_URL}/api/ping`, {
           cache: 'no-store',
           method: 'GET',
         });
