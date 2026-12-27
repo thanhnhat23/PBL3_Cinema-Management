@@ -4,7 +4,18 @@ const nextConfig: NextConfig = {
   compress: true,
   reactCompiler: process.env.NODE_ENV === 'production',
   output: 'standalone',
+  experimental: {
+    optimizePackageImports: [
+      'lucide-react',
+      '@tabler/icons-react',
+      'react-icons',
+      '@heroui/react',
+      'date-fns',
+      'recharts',
+    ],
+  },
   images: {
+    formats: ['image/avif', 'image/webp'],
     remotePatterns: [
       {
         protocol: 'https',
@@ -17,6 +28,10 @@ const nextConfig: NextConfig = {
       {
         protocol: 'https',
         hostname: 'cdn.galaxycine.vn',
+      },
+      {
+        protocol: 'https',
+        hostname: 'www.galaxycine.vn',
       },
       {
         protocol: 'https',

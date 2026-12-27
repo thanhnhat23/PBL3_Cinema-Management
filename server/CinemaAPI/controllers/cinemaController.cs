@@ -11,7 +11,7 @@ namespace CinemaAPI.Controllers
     public class cinemaController : ControllerBase
     {
         private readonly ICinemaService _cinemaService;
-// removed _cinemaDeleteService
+        
         public cinemaController(ICinemaService cinemaService)
         {
             _cinemaService = cinemaService;

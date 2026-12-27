@@ -115,14 +115,14 @@ export default function FAQ() {
                 </div>
 
                 {/* Contact Support CTA */}
-                <div className="mt-20 p-10 bg-zinc-900 dark:bg-white rounded-sm text-white dark:text-zinc-900 flex flex-col md:flex-row items-center justify-between gap-8 shadow-2xl">
+                <div className="mt-20 p-10 bg-card border border-border rounded-sm text-foreground flex flex-col md:flex-row items-center justify-between gap-8 shadow-xs">
                     <div className="space-y-2 text-center md:text-left">
-                        <h3 className="text-2xl font-black uppercase italic">{t('faq.cta_title')}</h3>
-                        <p className="text-zinc-400 dark:text-zinc-500 font-medium">{t('faq.cta_desc')}</p>
+                        <h3 className="text-2xl font-black uppercase">{t('faq.cta_title')}</h3>
+                        <p className="text-muted-foreground font-medium">{t('faq.cta_desc')}</p>
                     </div>
                     <a 
                         href="mailto:luongthanhnhat567@gmail.com" 
-                        className="px-8 py-4 bg-amber-500 hover:bg-amber-600 text-white font-black uppercase tracking-widest text-sm rounded-lg transition-all hover:scale-105 active:scale-95 shadow-[0_10px_20px_rgba(245,158,11,0.3)]"
+                        className="px-8 py-4 bg-primary hover:bg-primary/90 text-primary-foreground font-black uppercase tracking-widest text-sm rounded-sm transition-colors"
                     >
                         {t('faq.cta_button')}
                     </a>

@@ -101,7 +101,7 @@ public class ServiceTests
         Assert.NotNull(actor);
         Assert.Equal("Actor A", actor!.name);
 
-        await service.UpdateActorAsync(1, new ActorDetailRequest
+        await service.UpdateActorAsync(1, new ActorRequest
         {
             biography = "Updated bio",
             place_of_birth = "HCMC"
@@ -113,13 +113,13 @@ public class ServiceTests
     }
 
     [Fact]
-    public async Task BookingService_AddUpdateDelete_Works()
+    public async Task BookingService_UpdateAndCancel_Works()
     {
         using var factory = new SqliteTestDbContextFactory();
         await using var context = factory.CreateContext();
         TestSeedData.SeedBookingData(context);
 
-        var service = new BookingService(context);
+        var service = new BookingService(context, new ShowTimeService(context));
 
         var booking = await service.GetBookingById(1);
         Assert.NotNull(booking);
@@ -135,9 +135,10 @@ public class ServiceTests
         Assert.Equal(250000, updated!.totalAmount);
         Assert.Equal(BookingStatus.Confirmed, updated.status);
 
-        await service.DeleteBooking(1);
-        var deleted = await service.GetBookingById(1);
-        Assert.Null(deleted);
+        await service.CancelBooking(1, processedBy: null);
+        var cancelled = await service.GetBookingById(1);
+        Assert.NotNull(cancelled);
+        Assert.Equal(BookingStatus.Cancelled, cancelled.status);
     }
 
     [Fact]
@@ -180,7 +181,7 @@ public class ServiceTests
         var updated = await service.GetCinemaById(2);
         Assert.Equal("Cinema B Updated", updated!.name);
 
-        await service.DeleteCinema(2);
+        await service.HardDeleteCinema(2);
         var deleted = await service.GetCinemaById(2);
         Assert.Null(deleted);
     }
@@ -203,26 +204,25 @@ public class ServiceTests
     }
 
     [Fact]
-    public async Task MovieService_GetPopularMovies_ReturnsMostShownFirst()
+    public async Task MovieService_GetPopularMovies_OrdersByRatingThenReleaseDate()
     {
         using var factory = new SqliteTestDbContextFactory();
         await using var context = factory.CreateContext();
         TestSeedData.SeedBaseCatalog(context);
 
-        var secondMovie = TestSeedData.CreateMovie(2, "Movie B", MovieStatus.Released, DateTime.UtcNow.AddDays(-5), DateTime.UtcNow.AddDays(25));
-        context.Movies.Add(secondMovie);
-        context.ShowTimes.AddRange(
-            TestSeedData.CreateShowTime(1, 1, 1),
-            TestSeedData.CreateShowTime(2, 1, 1),
-            TestSeedData.CreateShowTime(3, 2, 1));
+        var newerMovie = TestSeedData.CreateMovie(2, "Movie B", releaseDate: DateTime.UtcNow.AddDays(-5));
+        var lowerRatedMovie = TestSeedData.CreateMovie(3, "Movie C", releaseDate: DateTime.UtcNow.AddDays(-1));
+        lowerRatedMovie.vote_average = 7;
+        context.Movies.AddRange(newerMovie, lowerRatedMovie);
         await context.SaveChangesAsync();
 
         var service = new MovieService(context);
 
         var popularMovies = await service.GetPopularMoviesAsync(2);
 
-        Assert.Equal("Movie A", popularMovies[0].title);
-        Assert.Equal("Movie B", popularMovies[1].title);
+        Assert.Collection(popularMovies,
+            movie => Assert.Equal("Movie B", movie.title),
+            movie => Assert.Equal("Movie A", movie.title));
     }
 
     [Fact]

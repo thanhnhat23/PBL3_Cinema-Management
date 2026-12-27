@@ -25,6 +25,7 @@ builder.Services.AddCors(options =>
         policy => policy.WithOrigins(
                         "http://localhost:5173",  // Vite dev server
                         "http://localhost:3000",  // Docker client
+                        "http://127.0.0.1:3000",
                         "http://cinema_client",   // Docker service name
                         "https://cinema-client-vetv.onrender.com", // Deployed client
                         "https://milkywayyy.me"
@@ -36,7 +37,8 @@ builder.Services.AddCors(options =>
 
 // Configure Database Connection
 var connectionString = builder.Configuration.GetConnectionString("CinemaDatabase");
-builder.Services.AddDbContext<AppDbContext>(options =>
+// Resolve the server version once for the pool, not on every HTTP request or hub call.
+builder.Services.AddDbContextPool<AppDbContext>(options =>
     options.UseMySql(connectionString, Microsoft.EntityFrameworkCore.ServerVersion.AutoDetect(connectionString))
 );
 
@@ -85,6 +87,7 @@ builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddScoped<BookingService>();
 builder.Services.AddScoped<ISeatService, SeatService>();
 builder.Services.AddScoped<IShowTimeService, ShowTimeService>();
+builder.Services.AddSingleton<SeatMapReads>();
 builder.Services.AddScoped<ShowTimeService>();
 builder.Services.AddScoped<IShowTimeSeatService, ShowTimeSeatService>();
 builder.Services.AddScoped<ShowTimeSeatService>();
@@ -118,27 +121,32 @@ builder.Services.AddSingleton<StackExchange.Redis.IConnectionMultiplexer>(sp =>
     }
 });
 
-builder.Services.AddSignalR().AddStackExchangeRedis(options =>
+var signalRBuilder = builder.Services.AddSignalR();
+if (builder.Environment.EnvironmentName == "Docker")
 {
-    options.ConnectionFactory = async writer =>
+    signalRBuilder.AddStackExchangeRedis(options =>
     {
-        try
+        options.ConnectionFactory = async writer =>
         {
-            var config = StackExchange.Redis.ConfigurationOptions.Parse(redisConn);
-            config.AbortOnConnectFail = true;
-            config.ConnectTimeout = 2000;
-            return await StackExchange.Redis.ConnectionMultiplexer.ConnectAsync(config, writer);
-        }
-        catch
-        {
-            var fallbackConfig = StackExchange.Redis.ConfigurationOptions.Parse("localhost:6379");
-            fallbackConfig.AbortOnConnectFail = false;
-            return await StackExchange.Redis.ConnectionMultiplexer.ConnectAsync(fallbackConfig, writer);
-        }
-    };
-});
+            try
+            {
+                var config = StackExchange.Redis.ConfigurationOptions.Parse(redisConn);
+                config.AbortOnConnectFail = true;
+                config.ConnectTimeout = 2000;
+                return await StackExchange.Redis.ConnectionMultiplexer.ConnectAsync(config, writer);
+            }
+            catch
+            {
+                var fallbackConfig = StackExchange.Redis.ConfigurationOptions.Parse("localhost:6379");
+                fallbackConfig.AbortOnConnectFail = false;
+                return await StackExchange.Redis.ConnectionMultiplexer.ConnectAsync(fallbackConfig, writer);
+            }
+        };
+    });
+}
 
 // Configure Tmdb
+builder.Services.AddSingleton<SyncLogTracker>();
 builder.Services.Configure<TmdbConfig>(builder.Configuration.GetSection("TmdbConfig"));
 builder.Services.AddHttpClient<ITmdbService, TmdbService>(client =>
 {

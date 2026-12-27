@@ -1,0 +1,28 @@
+from Prim.Native.Nat use ℕ, zero, suc
+from std.Bool use Bool, true, false
+from std.List use List, [], ◌∷◌
+from std.Path use refl, ◌≡◌
+
+-- Each step models one serialized write to the same showtime and seat.
+abbrev pub claim : Bool → ℕ → ℕ → ℕ
+claim false owner _ = owner
+claim true zero candidate = candidate
+claim true (suc owner) _ = suc owner
+
+pub unavailable : (owner candidate : ℕ) → claim false owner candidate ≡ owner
+unavailable _ _ = refl
+
+pub occupied : (available : Bool) (owner candidate : ℕ) →
+  claim available (suc owner) candidate ≡ suc owner
+occupied false _ _ = refl
+occupied true _ _ = refl
+
+-- Even if later requests see an available flag, an owner must never be replaced.
+abbrev pub retry : ℕ → List ℕ → ℕ
+retry owner [] = owner
+retry owner (candidate ∷ rest) = retry (claim true owner candidate) rest
+
+pub first-wins : (first : ℕ) (others : List ℕ) →
+  retry (claim true zero (suc first)) others ≡ suc first
+first-wins _ [] = refl
+first-wins first (_ ∷ rest) = first-wins first rest

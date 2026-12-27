@@ -17,16 +17,16 @@ export default function DetailPageSkeleton({ className }: DetailPageSkeletonProp
         </Skeleton>
 
         <div className="flex-1 space-y-3 md:space-y-5">
-          <Skeleton className="rounded-md">
+          <Skeleton className="rounded-sm">
             <div className="w-2/3 h-7 md:h-11 bg-default-300" />
           </Skeleton>
-          <Skeleton className="rounded-md">
+          <Skeleton className="rounded-sm">
             <div className="w-full h-5 md:h-7 bg-default-300" />
           </Skeleton>
-          <Skeleton className="rounded-md">
+          <Skeleton className="rounded-sm">
             <div className="w-11/12 h-5 md:h-7 bg-default-300" />
           </Skeleton>
-          <Skeleton className="rounded-md">
+          <Skeleton className="rounded-sm">
             <div className="w-1/3 h-10 md:h-12 bg-default-300" />
           </Skeleton>
         </div>

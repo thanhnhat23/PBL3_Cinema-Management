@@ -252,7 +252,7 @@ export default function LayoutCombo() {
             </Drawer>
 
             {/* Edit Drawer */}
-            <Drawer isOpen={isOpen} onOpenChange={onOpenChange} size="sm" classNames={{ base: "bg-sidebar" }}>
+            <Drawer isOpen={isOpen} onOpenChange={onOpenChange} isDismissable={false} size="sm" classNames={{ base: "bg-sidebar" }}>
                 <DrawerContent>
                     {() => (
                         <>

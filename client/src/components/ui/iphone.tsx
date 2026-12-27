@@ -1,4 +1,5 @@
 import type { HTMLAttributes } from "react"
+import Image from "next/image"
 
 const PHONE_WIDTH = 433
 const PHONE_HEIGHT = 882
@@ -74,9 +75,13 @@ export function Iphone({
             borderRadius: `${RADIUS_H}% / ${RADIUS_V}%`,
           }}
         >
-          <img
+          <Image
             src={src}
             alt=""
+            fill
+            sizes="288px"
+            quality={75}
+            loading="lazy"
             className="block size-full object-cover object-top"
           />
         </div>

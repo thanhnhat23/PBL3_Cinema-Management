@@ -9,18 +9,14 @@ import { Film } from "lucide-react";
 import { useState, useRef, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
-import { Tab, Tabs, Image, Card, CardBody, CardFooter } from "@heroui/react";
+import { Tab, Tabs, Card, CardBody, CardFooter } from "@heroui/react";
+import NextImage from "next/image";
 import { Cctv } from "../components/icons/cctv";
 import { TrendingUpIcon } from "../components/icons/trending-up";
 import { FlameIcon, type FlameIconHandle } from "../components/icons/flame";
 import { useMovieStore } from "@/stores/useMovieStore";
 import CardSkeleton from "@/components/skeletons/cardMovie";
-import { Meteors } from "@/components/ui/effects/meteors";
-import { Iphone } from "@/components/ui/iphone";
-import { SparklesText } from "@/components/ui/texts/sparkles-text";
-import { AuroraText } from "@/components/ui/texts/aurora-text";
 import { _axios } from "@/lib/axios";
-import Swal from "sweetalert2";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
@@ -29,6 +25,12 @@ import { useDialogStore } from "@/stores/useDialogStore";
 
 const Carousel = dynamic(() => import("@/components/layout/carousel"), {
     ssr: true,
+});
+const Meteors = dynamic(() => import("@/components/ui/effects/meteors").then(m => m.Meteors), {
+    ssr: false,
+});
+const Iphone = dynamic(() => import("@/components/ui/iphone").then(m => m.Iphone), {
+    ssr: false,
 });
 
 export default function HomePage() {
@@ -59,9 +61,10 @@ function Home() {
 
     useEffect(() => {
         const verifyEmail = async () => {
+            const token = searchParams.get('token');
+            if (!token) return;
+            const { default: Swal } = await import("sweetalert2");
             try {
-                const token = searchParams.get('token');
-                if (!token) return;
                 await _axios.post('/v1/auth/verify-email', { verificationToken: token });
 
                 Swal.fire({
@@ -81,7 +84,7 @@ function Home() {
             }
         };
         verifyEmail();
-    }, [searchParams]);
+    }, [searchParams, t]);
 
     useEffect(() => {
         if (hoveredItem === 'popular') {
@@ -179,7 +182,7 @@ function Home() {
                                 isLoadingNowPlaying ? (
                                     Array.from({ length: 8 }).map((_, index) => <CardSkeleton key={index} />)
                                 ) : (
-                                    nowPlayingMovies.map((movie) => <CardMovie movie={movie} index={0} key={movie.movie_id} />)
+                                    nowPlayingMovies.map((movie, idx) => <CardMovie movie={movie} index={idx} key={movie.movie_id} />)
                                 )
                             )}
 
@@ -187,7 +190,7 @@ function Home() {
                                 isLoadingUpcoming ? (
                                     Array.from({ length: 8 }).map((_, index) => <CardSkeleton key={index} />)
                                 ) : (
-                                    upcomingMovies.map((movie) => <CardMovie movie={movie} index={0} key={movie.movie_id} />)
+                                    upcomingMovies.map((movie, idx) => <CardMovie movie={movie} index={idx} key={movie.movie_id} />)
                                 )
                             )}
 
@@ -195,7 +198,7 @@ function Home() {
                                 isLoadingPopular ? (
                                     Array.from({ length: 8 }).map((_, index) => <CardSkeleton key={index} />)
                                 ) : (
-                                    popularMovies.map((movie) => <CardMovie movie={movie} index={0} key={movie.movie_id} />)
+                                    popularMovies.map((movie, idx) => <CardMovie movie={movie} index={idx} key={movie.movie_id} />)
                                 )
                             )}
                         </div>
@@ -243,18 +246,21 @@ function Home() {
                                 title: t('home.offers.offer3_title'),
                                 desc: t('home.offers.offer3_desc')
                             }
-                        ].map((offer) => (
+                        ].map((offer, idx) => (
                             <Card 
                                 key={offer.title} 
                                 isPressable 
                                 className="border-none bg-white dark:bg-zinc-900 shadow-md hover:shadow-2xl transition-all duration-500 group overflow-hidden rounded-sm"
                             >
-                                <CardBody className="p-0 overflow-hidden ">
-                                    <Image
+                                <CardBody className="p-0 overflow-hidden relative aspect-video">
+                                    <NextImage
                                         alt={offer.title}
                                         src={offer.src}
-                                        className="w-full aspect-video rounded-t-sm rounded-b-none object-cover group-hover:scale-110 transition-transform duration-700"
-                                        removeWrapper
+                                        fill
+                                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                                        quality={75}
+                                        priority={idx === 0}
+                                        className="object-cover group-hover:scale-110 transition-transform duration-700"
                                     />
                                 </CardBody>
 
@@ -272,35 +278,34 @@ function Home() {
                 </section>
 
                 {/* --- Interactive Feature Banner --- */}
-                <section className="relative w-full py-20 flex flex-col items-center justify-center overflow-hidden bg-zinc-950 border-t-1 border-b-1 border-zinc-200/50 dark:border-white/5">
-                    <div className="absolute inset-0 z-0">
-                        <Meteors number={40} />
-                        <div className="absolute inset-0 bg-linear-to-b from-zinc-950 via-transparent to-zinc-950" />
+                <section className="relative w-full py-20 flex flex-col items-center justify-center overflow-hidden bg-secondary/50 dark:bg-zinc-950 border-t border-b border-border">
+                    <div className="absolute inset-0 z-0 opacity-60 dark:opacity-100">
+                        <Meteors number={20} />
                     </div>
 
                     <div className="max-w-7xl w-full px-6 grid md:grid-cols-2 items-center gap-12 relative z-10">
                         <div className="flex justify-center md:justify-start">
-                            <div className="w-64 lg:w-72 drop-shadow-[0_0_50px_rgba(245,158,11,0.2)]">
+                            <div className="w-64 lg:w-72">
                                 <Iphone src="/banner.png" />
                             </div>
                         </div>
 
                         <div className="flex flex-col items-center md:items-start text-center md:text-left gap-8">
                             <div className="space-y-4">
-                                <h2 className="font-black text-white leading-tight">
-                                    <SparklesText>{t('home.banner.book_online')}</SparklesText>
-                                    <span className="block mt-2">
-                                        <AuroraText>{t('home.banner.no_delay')}</AuroraText>
+                                <h2 className="text-4xl md:text-6xl font-black text-foreground leading-tight tracking-tight">
+                                    <span>{t('home.banner.book_online')}</span>
+                                    <span className="block mt-2 text-primary">
+                                        {t('home.banner.no_delay')}
                                     </span>
                                 </h2>
-                                <p className="text-lg text-white/60 font-medium max-w-xl">
+                                <p className="text-lg text-muted-foreground font-medium max-w-xl">
                                     {t('home.banner.desc')}
                                 </p>
                             </div>
                             
                             <Button 
                                 size="lg" 
-                                className="bg-amber-500 text-white font-black px-10 h-10 text-lg hover:bg-amber-600 transition-all shadow-[0_0_30px_rgba(245,158,11,0.3)] rounded-full cursor-pointer"
+                                className="bg-primary text-primary-foreground font-black px-10 h-11 text-base hover:bg-primary/90 transition-colors rounded-sm cursor-pointer"
                                 onClick={() => {
                                     if (!authUser) {
                                         setOpenDialog('signin');

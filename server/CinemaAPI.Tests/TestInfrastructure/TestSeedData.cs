@@ -108,18 +108,6 @@ internal static class TestSeedData
         status = status,
     };
 
-    public static Payment CreatePayment(int id = 1, int bookingId = 1) => new()
-    {
-        payment_id = id,
-        booking_id = bookingId,
-        amount = 180000,
-        method = PaymentType.CreditCard,
-        status = PaymentStatus.Success,
-        provider = "Stripe",
-        transaction_code = "TXN123",
-        paidAt = DateTime.UtcNow,
-    };
-
     public static ComboDetail CreateComboDetail(int id = 1, int snackId = 1) => new()
     {
         combo_id = id,
@@ -188,12 +176,10 @@ internal static class TestSeedData
         var user = CreateUser();
         var showTime = CreateShowTime(movieId: 1, roomId: 1);
         var booking = CreateBooking(userId: user.user_id, showtimeId: showTime.showtime_id);
-        var payment = CreatePayment(bookingId: booking.booking_id);
 
         context.Users.Add(user);
         context.ShowTimes.Add(showTime);
         context.Bookings.Add(booking);
-        context.Payments.Add(payment);
         context.SaveChanges();
     }
 }

@@ -1,6 +1,7 @@
 using CinemaAPI.Models;
 using CinemaAPI.Models.DTOs;
 using CinemaAPI.Services.Interfaces;
+using CinemaAPI.Services.Implementations;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CinemaAPI.Controllers
@@ -60,6 +61,10 @@ namespace CinemaAPI.Controllers
                     booking.finalAmount,
                     booking.status,
                 });
+            }
+            catch (SeatUnavailableException ex)
+            {
+                return Conflict(ex.Message);
             }
             catch (Exception ex)
             {

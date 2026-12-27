@@ -11,11 +11,11 @@ namespace CinemaAPI.Services.Implementations
     {
         private new readonly AppDbContext _dbContext;
 
-        public CinemaService(AppDbContext dbContext)
-         : base(dbContext)
+        public CinemaService(AppDbContext dbContext) : base(dbContext)
         {
             _dbContext = dbContext;
         }
+
         public async Task<List<Cinema>> GetAllCinemas() =>
            await _dbContext.Cinemas
                .AsNoTracking()

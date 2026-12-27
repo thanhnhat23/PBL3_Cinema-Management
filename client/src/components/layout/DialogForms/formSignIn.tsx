@@ -153,7 +153,7 @@ export const FormSignIn = ({
                         className={cn(
                             "w-full h-12 rounded-sm font-bold text-sm uppercase tracking-widest transition-all duration-300",
                             isSignInFilled 
-                                ? "bg-linear-to-r from-amber-500 to-orange-600 text-white shadow-[0_4px_15px_rgba(245,158,11,0.4)] hover:shadow-[0_8px_25px_rgba(245,158,11,0.5)] hover:-translate-y-0.5 active:translate-y-0"
+                                ? "bg-primary text-white shadow-[0_4px_15px_rgba(245,158,11,0.4)] hover:shadow-[0_8px_25px_rgba(245,158,11,0.5)] hover:-translate-y-0.5 active:translate-y-0"
                                 : "bg-zinc-200 dark:bg-zinc-800 text-zinc-400"
                         )}
                     >

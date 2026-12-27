@@ -63,8 +63,8 @@ export default function MoviePage() {
 
     useEffect(() => {
         if (selectedMovie) {
-            setBackdropSrc(`https://image.tmdb.org/t/p/original${selectedMovie.backdrop_path}`);
-            setPosterSrc(`https://image.tmdb.org/t/p/original${selectedMovie.poster_path}`);
+            setBackdropSrc(`https://image.tmdb.org/t/p/w1280${selectedMovie.backdrop_path}`);
+            setPosterSrc(`https://image.tmdb.org/t/p/w500${selectedMovie.poster_path}`);
         }
     }, [selectedMovie]);
 
@@ -95,7 +95,7 @@ export default function MoviePage() {
                         {/* High-End Poster */}
                         <BlurFade delay={0.1}>
                             <div className="relative group mx-auto md:mx-0">
-                                <div className="absolute -inset-1 bg-gradient-to-r from-orange-600 to-amber-600 rounded-sm blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200" />
+                                <div className="absolute -inset-1 bg-primary rounded-sm blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200" />
                                 <Image 
                                     src={posterSrc || "/h.png"}
                                     alt="Poster"
@@ -148,7 +148,7 @@ export default function MoviePage() {
                                         disabled={selectedMovie?.status !== 0 && selectedMovie?.status !== 1}
                                         className={`px-8 md:px-10 py-3 md:py-4 rounded-full flex items-center justify-center gap-3 font-black uppercase tracking-widest transition-all shadow-2xl ${
                                             selectedMovie?.status === 0 || (selectedMovie?.status === 1 && OneDayLeftCurrentNow)
-                                                ? "bg-gradient-to-r from-orange-500 to-amber-600 text-white cursor-pointer hover:scale-105 hover:shadow-orange-500/40 active:scale-95 shadow-xl"
+                                                ? "bg-primary text-white cursor-pointer hover:scale-105 hover:shadow-orange-500/40 active:scale-95 shadow-xl"
                                                 : "bg-zinc-100 dark:bg-zinc-800 text-zinc-400 dark:text-zinc-500 cursor-not-allowed"
                                         }`}
                                         onClick={() => {
@@ -243,9 +243,11 @@ export default function MoviePage() {
                                     >
                                         <div className="relative w-20 h-20 rounded-full overflow-hidden border-2 border-transparent group-hover:border-amber-500 transition-all duration-300">
                                             <Image
-                                                src={actor.Actor.profile_path ? `https://image.tmdb.org/t/p/original${actor.Actor.profile_path}` : "https://i.pinimg.com/originals/07/d1/7b/07d17b28a3aa58087b0dc151c18bf7b6.gif"}
+                                                src={actor.Actor.profile_path ? `https://image.tmdb.org/t/p/w185${actor.Actor.profile_path}` : "https://i.pinimg.com/originals/07/d1/7b/07d17b28a3aa58087b0dc151c18bf7b6.gif"}
                                                 alt={actor.Actor.name}
                                                 fill
+                                                sizes="80px"
+                                                loading="lazy"
                                                 unoptimized={!actor.Actor.profile_path}
                                                 className="object-cover object-center transition-transform duration-500 group-hover:scale-110"
                                             />
@@ -344,9 +346,11 @@ export default function MoviePage() {
                                         >
                                             <div className="relative w-24 h-24 rounded-sm overflow-hidden border-2 border-transparent group-hover:border-amber-500 transition-all duration-500">
                                                 <Image
-                                                    src={actor.Actor.profile_path ? `https://image.tmdb.org/t/p/original${actor.Actor.profile_path}` : "https://i.pinimg.com/originals/07/d1/7b/07d17b28a3aa58087b0dc151c18bf7b6.gif"}
+                                                    src={actor.Actor.profile_path ? `https://image.tmdb.org/t/p/w185${actor.Actor.profile_path}` : "https://i.pinimg.com/originals/07/d1/7b/07d17b28a3aa58087b0dc151c18bf7b6.gif"}
                                                     alt={actor.Actor.name}
                                                     fill
+                                                    sizes="96px"
+                                                    loading="lazy"
                                                     unoptimized={!actor.Actor.profile_path}
                                                     className="object-cover transition-transform duration-700 group-hover:scale-110"
                                                 />

@@ -82,10 +82,10 @@ export default function Recruitment() {
                                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                                     <div className="space-y-4">
                                         <div className="flex flex-wrap gap-3">
-                                            <span className="px-3 py-1 bg-zinc-100 dark:bg-zinc-800 text-zinc-500 text-[10px] font-bold uppercase tracking-widest rounded-md flex items-center gap-1.5">
+                                            <span className="px-3 py-1 bg-zinc-100 dark:bg-zinc-800 text-zinc-500 text-[10px] font-bold uppercase tracking-widest rounded-sm flex items-center gap-1.5">
                                                 <MapPin size={12} /> {job.location}
                                             </span>
-                                            <span className="px-3 py-1 bg-amber-500/10 text-amber-500 text-[10px] font-bold uppercase tracking-widest rounded-md flex items-center gap-1.5">
+                                            <span className="px-3 py-1 bg-amber-500/10 text-amber-500 text-[10px] font-bold uppercase tracking-widest rounded-sm flex items-center gap-1.5">
                                                 <Briefcase size={12} /> {job.type}
                                             </span>
                                         </div>
@@ -114,15 +114,14 @@ export default function Recruitment() {
                 </div>
 
                 {/* Footer CTA */}
-                <div className="p-12 bg-linear-to-r from-amber-500 to-orange-600 rounded-sm text-center space-y-6 text-white shadow-2xl relative overflow-hidden">
-                    <div className="absolute top-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10" />
+                <div className="p-12 bg-card border border-border rounded-sm text-center space-y-6 text-foreground shadow-xs relative overflow-hidden">
                     <div className="relative z-10 space-y-4">
-                        <h2 className="text-3xl md:text-5xl font-black uppercase italic tracking-tighter">{t('recruitment.cta_title')}</h2>
-                        <p className="font-medium text-amber-100 max-w-2xl mx-auto">
+                        <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tighter">{t('recruitment.cta_title')}</h2>
+                        <p className="font-medium text-muted-foreground max-w-2xl mx-auto">
                             {t('recruitment.cta_desc')}
                         </p>
                         <div className="pt-4">
-                            <a href="mailto:hr@milkywayyy.com" className="px-10 py-4 bg-white text-amber-600 font-black uppercase tracking-widest text-sm rounded-lg hover:bg-zinc-900 hover:text-white transition-all inline-block shadow-lg">
+                            <a href="mailto:hr@milkywayyy.com" className="px-10 py-4 bg-primary text-primary-foreground font-black uppercase tracking-widest text-sm rounded-sm hover:bg-primary/90 transition-colors inline-block">
                                 {t('recruitment.cta_button')}
                             </a>
                         </div>

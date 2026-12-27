@@ -1,9 +1,15 @@
 using System.Diagnostics;
+using CinemaAPI.data;
+using CinemaAPI.Hubs;
 using CinemaAPI.Models;
 using CinemaAPI.Models.DTOs;
 using CinemaAPI.Services.Implementations;
 using CinemaAPI.Tests.TestInfrastructure;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Moq;
+using StackExchange.Redis;
 using Xunit;
 using LocationService = CinemaAPI.Services.Implementations.LocationService;
 
@@ -11,6 +17,86 @@ namespace CinemaAPI.Tests;
 
 public class AdditionalServiceTests
 {
+    [Fact]
+    public async Task SeatMapReads_SharesOnlyOverlappingRequestsForTheSameShow()
+    {
+        var options = new Microsoft.AspNetCore.Mvc.JsonOptions();
+        options.JsonSerializerOptions.PropertyNamingPolicy = null;
+        var reads = new SeatMapReads(Microsoft.Extensions.Options.Options.Create(options));
+        var service = new Mock<CinemaAPI.Services.Interfaces.IShowTimeService>();
+        var loading = new TaskCompletionSource<ShowTime?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        service.SetupSequence(s => s.GetShowTimeById(1))
+            .Returns(loading.Task)
+            .ThrowsAsync(new InvalidOperationException())
+            .ReturnsAsync(TestSeedData.CreateShowTime());
+        service.Setup(s => s.GetShowTimeById(3)).ReturnsAsync((ShowTime?)null);
+        Assert.Null(await reads.GetAsync(3, service.Object));
+        var first = reads.GetAsync(1, service.Object);
+        var second = reads.GetAsync(1, service.Object);
+        var other = TestSeedData.CreateShowTime(2);
+        service.Setup(s => s.GetShowTimeById(2)).ReturnsAsync(other);
+        Assert.Equal(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(other, options.JsonSerializerOptions),
+            await reads.GetAsync(2, service.Object));
+        service.Verify(s => s.GetShowTimeById(1), Times.Once);
+        loading.SetResult(TestSeedData.CreateShowTime());
+        Assert.Same(await first, await second);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => reads.GetAsync(1, service.Object));
+        Assert.NotSame(await first, await reads.GetAsync(1, service.Object));
+    }
+
+    [Fact]
+    public async Task SeatMapAndBooking_UseSlotOverrideAndRoomFallback()
+    {
+        using var factory = new SqliteTestDbContextFactory();
+        await using var db = factory.CreateContext();
+        TestSeedData.SeedBaseCatalog(db);
+        var user = TestSeedData.CreateUser();
+        var show = TestSeedData.CreateShowTime();
+        show.slot_id = 1;
+        db.AddRange(user, show, new ShowTimeSlot { slot_id = 1 },
+            new ShowTimePrice { slot_id = 1, type_id = 2, base_price = 160000 });
+        foreach (var id in new[] { 1, 2 })
+        {
+            db.Add(new Seat { seat_id = id, room_id = 1, type_id = id, column_index = id, seat_code = $"A{id}" });
+            db.Add(new ShowTimeSeat { seat_id = id, showtime_id = 1 });
+        }
+        await db.SaveChangesAsync();
+        var shows = new ShowTimeService(db);
+        var map = await shows.GetShowTimeById(1);
+        Assert.Equal(260000m, map!.ShowTimeSeats.Sum(s => s.Price));
+        var order = await new BookingService(db, shows).CreateBookingWithSnacksAsync(new BookingCreateRequest
+            { showtime_id = 1, user_id = user.user_id.ToString(), seat_ids = [1, 2] });
+        Assert.Equal(260000m, order.finalAmount);
+    }
+
+    [Fact]
+    public async Task BookingConflict_PreservesOriginalOrderAndRollsBackOtherSeats()
+    {
+        using var factory = new SqliteTestDbContextFactory();
+        await using var context = factory.CreateContext();
+        TestSeedData.SeedBaseCatalog(context);
+        var user = TestSeedData.CreateUser();
+        context.AddRange(user, TestSeedData.CreateShowTime());
+        foreach (var id in new[] { 1, 2 })
+        {
+            context.Add(new Seat { seat_id = id, room_id = 1, type_id = 1, column_index = id, seat_code = $"A{id}" });
+            context.Add(new ShowTimeSeat { seat_id = id, showtime_id = 1, status = ShowTimeSeatStatus.Available });
+        }
+        await context.SaveChangesAsync();
+        var service = new BookingService(context, new ShowTimeService(context));
+        var request = new BookingCreateRequest { user_id = user.user_id.ToString(), showtime_id = 1, seat_ids = [2] };
+        var first = await service.CreateBookingWithSnacksAsync(request);
+        request.seat_ids = [1, 2];
+        var response = await new CinemaAPI.Controllers.bookingController(service).CreateBooking(request);
+        Assert.IsType<Microsoft.AspNetCore.Mvc.ConflictObjectResult>(response);
+        await using var check = factory.CreateContext();
+        Assert.Single(await check.Bookings.ToListAsync());
+        var seats = await check.ShowTimeSeats.OrderBy(s => s.seat_id).ToArrayAsync();
+        Assert.Null(seats[0].booking_id);
+        Assert.Equal(ShowTimeSeatStatus.Available, seats[0].status);
+        Assert.Equal(first.booking_id, seats[1].booking_id);
+    }
+
     [Fact]
     public async Task AdminService_GetTotalsAndAggregations_Works()
     {
@@ -148,7 +234,7 @@ public class AdditionalServiceTests
             TestSeedData.CreateInventory(snackId: 2, cinemaId: 1));
         await context.SaveChangesAsync();
 
-        var service = new BookingService(context);
+        var service = new BookingService(context, new ShowTimeService(context));
 
         var booking = await service.CreateBookingWithSnacksAsync(new BookingCreateRequest
         {
@@ -169,51 +255,57 @@ public class AdditionalServiceTests
     }
 
     [Fact]
-    public async Task PaymentService_AddPayment_WithMissingBooking_Throws()
+    public async Task VnpayPaymentService_CreatePaymentUrl_WithMissingBooking_Throws()
     {
         using var factory = new SqliteTestDbContextFactory();
         await using var context = factory.CreateContext();
-        var service = new PaymentService(context);
+        var service = CreateVnpayPaymentService(context);
+        var request = new VnpayPaymentCreateRequest { booking_id = 999, method = VnpayPaymentType.VNPAYQR };
 
-        await Assert.ThrowsAsync<ArgumentException>(() => service.AddPayment(TestSeedData.CreatePayment(1, 999)));
+        var exception = await Assert.ThrowsAsync<Exception>(() => service.CreatePaymentUrlAsync(request, "127.0.0.1"));
+
+        Assert.Equal("Booking 999 not found.", exception.Message);
+        Assert.False(await context.VnpayPayments.AnyAsync());
     }
 
     [Fact]
-    public async Task PaymentService_AddUpdateDelete_Works()
+    public async Task VnpayPaymentService_CreatePaymentUrl_PersistsPendingPayment()
     {
         using var factory = new SqliteTestDbContextFactory();
         await using var context = factory.CreateContext();
         TestSeedData.SeedBookingData(context);
 
-        var service = new PaymentService(context);
+        var service = CreateVnpayPaymentService(context);
 
-        await service.AddPayment(new Payment
+        var result = await service.CreatePaymentUrlAsync(new VnpayPaymentCreateRequest
         {
             booking_id = 1,
-            amount = 120000,
-            method = PaymentType.BankTransfer,
-            status = PaymentStatus.Pending,
-            provider = "Bank",
-            transaction_code = "TXN-NEW",
-            paidAt = DateTime.UtcNow,
-        });
+            method = VnpayPaymentType.VNBANK,
+        }, "127.0.0.1");
 
-        var latestPayment = await context.Payments.OrderByDescending(item => item.payment_id).FirstAsync();
-
-        await service.UpdatePayment(latestPayment.payment_id, new PaymentUpdateRequest
-        {
-            status = PaymentStatus.Success,
-            provider = "Bank Updated",
-        });
-
-        var updated = await service.GetPaymentById(latestPayment.payment_id);
-        Assert.Equal(PaymentStatus.Success, updated!.status);
-        Assert.Equal("Bank Updated", updated.provider);
-
-        await service.DeletePayment(latestPayment.payment_id);
-        var deleted = await service.GetPaymentById(latestPayment.payment_id);
-        Assert.Null(deleted);
+        var payment = await service.GetPaymentByIdAsync(result.payment_id);
+        Assert.NotNull(payment);
+        Assert.Equal(1, payment.booking_id);
+        Assert.Equal(180000m, payment.amount);
+        Assert.Equal(VnpayPaymentType.VNBANK, payment.method);
+        Assert.Equal(VnpayPaymentStatus.Pending, payment.status);
+        Assert.Equal(result.txnRef, payment.vnp_TxnRef);
+        Assert.Equal(TimeSpan.FromMinutes(5), payment.vnp_ExpireDate - payment.vnp_CreateDate);
+        Assert.Contains($"vnp_TxnRef={result.txnRef}", result.paymentUrl);
+        Assert.Contains("vnp_BankCode=VNBANK", result.paymentUrl);
     }
+
+    private static VnpayPaymentService CreateVnpayPaymentService(AppDbContext context) => new(
+        context,
+        Options.Create(new VnpayConfig
+        {
+            vnp_TmnCode = "TEST",
+            vnp_HashSecret = "test-secret",
+            vnp_Url = "https://example.test/pay",
+            vnp_ReturnUrl = "https://example.test/return",
+        }),
+        Mock.Of<IConnectionMultiplexer>(),
+        Mock.Of<IHubContext<SeatLockHub>>());
 
     [Fact]
     public async Task LocationService_AddUpdateDelete_Works()
@@ -224,8 +316,9 @@ public class AdditionalServiceTests
         var service = new LocationService(context);
 
         await service.AddLocation(TestSeedData.CreateLocation(1, "Hue"));
-        var locations = await service.GetLocationById(1);
-        Assert.Single(locations);
+        var location = await service.GetLocationById(1);
+        Assert.NotNull(location);
+        Assert.Equal("Hue", location.city);
 
         await service.UpdateLocation(1, new Location
         {
@@ -233,11 +326,12 @@ public class AdditionalServiceTests
         });
 
         var updated = await service.GetLocationById(1);
-        Assert.Equal("Da Nang", updated[0]!.city);
+        Assert.NotNull(updated);
+        Assert.Equal("Da Nang", updated.city);
 
-        await service.DeleteLocation(1);
+        await service.HardDeleteLocation(1);
         var deleted = await service.GetLocationById(1);
-        Assert.Empty(deleted);
+        Assert.Null(deleted);
     }
 
     [Fact]

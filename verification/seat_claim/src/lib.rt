@@ -1,0 +1,14 @@
+#![targets("x86_64-linux")]
+
+// A null booking_id is represented by zero. Positive IDs identify bookings.
+#[total]
+pub fn claim(available: bool, owner: u32, candidate: u32) -> u32
+    requires { 0 < candidate }
+    ensures { result ≡ specs.claim available owner candidate }
+{
+    if available {
+        if owner == 0 { candidate } else { owner }
+    } else {
+        owner
+    }
+}

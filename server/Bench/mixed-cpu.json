@@ -1,0 +1,2107 @@
+{
+  "groups": {
+    "preflight": [
+      "old1",
+      "old2"
+    ],
+    "unrestricted": [
+      "new3",
+      "old3",
+      "old4",
+      "new4",
+      "new5",
+      "old5"
+    ],
+    "apiMask5": [
+      "old6",
+      "new6",
+      "new7",
+      "old7"
+    ],
+    "wholeStack": [
+      "newP1",
+      "newE1",
+      "newE2",
+      "newP2",
+      "oldP1",
+      "oldP2",
+      "newP3",
+      "oldP3"
+    ]
+  },
+  "records": {
+    "old1": {
+      "revision": "87c53d7",
+      "apiMask": null,
+      "stackMask": null,
+      "sessions": 1000,
+      "peakInFlight": 1000,
+      "elapsedMs": 3977.12,
+      "diagnostics": {
+        "mapBytes": 27752100,
+        "driverCpuSeconds": 4.09,
+        "driverMaxLagMs": 279.97,
+        "hostBusyPercent": 84.6
+      },
+      "sessionsPerSecond": 251.44,
+      "holds": 600,
+      "conflicts": 100,
+      "released": 150,
+      "confirmed": 360,
+      "cancelled": 40,
+      "pending": 50,
+      "verifiedSeatLinks": 410,
+      "redisLocks": 410,
+      "apiCpuSeconds": 16.52,
+      "apiPeakWorkingSetMiB": 281.8,
+      "redisCommands": 2746,
+      "redisPeakMiB": 1.34,
+      "redisEvictions": 0,
+      "mysqlPeakConnections": 101,
+      "mysqlStatements": 17707,
+      "mysqlDeadlocks": null,
+      "mysqlRowLockWaits": 0,
+      "timings": {
+        "map": {
+          "n": 1000,
+          "p50ms": 1578.8,
+          "p95ms": 2452.4,
+          "p99ms": 2462.94
+        },
+        "Lock": {
+          "n": 700,
+          "p50ms": 522.41,
+          "p95ms": 1053.12,
+          "p99ms": 1149.83
+        },
+        "Unlock": {
+          "n": 150,
+          "p50ms": 378.26,
+          "p95ms": 714.01,
+          "p99ms": 750.11
+        },
+        "booking": {
+          "n": 450,
+          "p50ms": 934.13,
+          "p95ms": 1858.59,
+          "p99ms": 1888.97
+        },
+        "vnpayCreate": {
+          "n": 200,
+          "p50ms": 673.65,
+          "p95ms": 811.96,
+          "p99ms": 865.57
+        },
+        "momoCreate": {
+          "n": 200,
+          "p50ms": 758.67,
+          "p95ms": 877.53,
+          "p99ms": 892.71
+        },
+        "vnpayCallback": {
+          "n": 200,
+          "p50ms": 324.49,
+          "p95ms": 771.35,
+          "p99ms": 775.73
+        },
+        "confirmedJourney": {
+          "n": 360,
+          "p50ms": 3948.41,
+          "p95ms": 3966.34,
+          "p99ms": 3970.49
+        },
+        "momoCallback": {
+          "n": 200,
+          "p50ms": 241.8,
+          "p95ms": 525.49,
+          "p99ms": 567.07
+        },
+        "declinedJourney": {
+          "n": 40,
+          "p50ms": 3944.3,
+          "p95ms": 3947.77,
+          "p99ms": 3948.54
+        }
+      }
+    },
+    "old2": {
+      "revision": "87c53d7",
+      "apiMask": null,
+      "stackMask": null,
+      "sessions": 1000,
+      "peakInFlight": 1000,
+      "elapsedMs": 6009.23,
+      "diagnostics": {
+        "mapBytes": 27752100,
+        "driverCpuSeconds": 4.3,
+        "driverMaxLagMs": 336.33,
+        "hostBusyPercent": 64.1
+      },
+      "sessionsPerSecond": 166.41,
+      "holds": 600,
+      "conflicts": 100,
+      "released": 150,
+      "confirmed": 360,
+      "cancelled": 40,
+      "pending": 50,
+      "verifiedSeatLinks": 410,
+      "redisLocks": 410,
+      "apiCpuSeconds": 20.36,
+      "apiPeakWorkingSetMiB": 300.52,
+      "redisCommands": 2744,
+      "redisPeakMiB": 1.34,
+      "redisEvictions": 0,
+      "mysqlPeakConnections": 101,
+      "mysqlStatements": 17447,
+      "mysqlDeadlocks": null,
+      "mysqlRowLockWaits": 0,
+      "timings": {
+        "map": {
+          "n": 1000,
+          "p50ms": 2202.61,
+          "p95ms": 2387.1,
+          "p99ms": 2399.33
+        },
+        "Lock": {
+          "n": 700,
+          "p50ms": 515.83,
+          "p95ms": 907.1,
+          "p99ms": 946.72
+        },
+        "Unlock": {
+          "n": 150,
+          "p50ms": 120.43,
+          "p95ms": 236.88,
+          "p99ms": 309.01
+        },
+        "booking": {
+          "n": 450,
+          "p50ms": 1526.38,
+          "p95ms": 2253.94,
+          "p99ms": 2317.7
+        },
+        "vnpayCreate": {
+          "n": 200,
+          "p50ms": 1657,
+          "p95ms": 1946.3,
+          "p99ms": 2008.72
+        },
+        "momoCreate": {
+          "n": 200,
+          "p50ms": 1801.07,
+          "p95ms": 2054.73,
+          "p99ms": 2072.35
+        },
+        "vnpayCallback": {
+          "n": 200,
+          "p50ms": 748.25,
+          "p95ms": 1006.05,
+          "p99ms": 1217.11
+        },
+        "confirmedJourney": {
+          "n": 360,
+          "p50ms": 5442.49,
+          "p95ms": 5942.29,
+          "p99ms": 5976.79
+        },
+        "momoCallback": {
+          "n": 200,
+          "p50ms": 666.67,
+          "p95ms": 980.27,
+          "p99ms": 1089.6
+        },
+        "declinedJourney": {
+          "n": 40,
+          "p50ms": 5904.74,
+          "p95ms": 5970.61,
+          "p99ms": 5971.24
+        }
+      }
+    },
+    "new3": {
+      "revision": "2c601c5",
+      "apiMask": null,
+      "stackMask": null,
+      "sessions": 1000,
+      "peakInFlight": 1000,
+      "elapsedMs": 4057.32,
+      "diagnostics": {
+        "mapBytes": 27752100,
+        "driverCpuSeconds": 3.99,
+        "driverMaxLagMs": 571.47,
+        "hostBusyPercent": 84
+      },
+      "sessionsPerSecond": 246.47,
+      "holds": 600,
+      "conflicts": 100,
+      "released": 150,
+      "confirmed": 360,
+      "cancelled": 40,
+      "pending": 50,
+      "verifiedSeatLinks": 410,
+      "redisLocks": 410,
+      "apiCpuSeconds": 16.7,
+      "apiPeakWorkingSetMiB": 278.73,
+      "redisCommands": 2752,
+      "redisPeakMiB": 1.34,
+      "redisEvictions": 0,
+      "mysqlPeakConnections": 60,
+      "mysqlStatements": 17308,
+      "mysqlDeadlocks": null,
+      "mysqlRowLockWaits": 0,
+      "timings": {
+        "map": {
+          "n": 1000,
+          "p50ms": 1823.41,
+          "p95ms": 2120.53,
+          "p99ms": 2148.81
+        },
+        "Lock": {
+          "n": 700,
+          "p50ms": 482.8,
+          "p95ms": 861.46,
+          "p99ms": 905.62
+        },
+        "Unlock": {
+          "n": 150,
+          "p50ms": 226.23,
+          "p95ms": 398.19,
+          "p99ms": 408.33
+        },
+        "booking": {
+          "n": 450,
+          "p50ms": 1200.21,
+          "p95ms": 1549.08,
+          "p99ms": 1613.6
+        },
+        "vnpayCreate": {
+          "n": 200,
+          "p50ms": 621.35,
+          "p95ms": 740.06,
+          "p99ms": 792.35
+        },
+        "momoCreate": {
+          "n": 200,
+          "p50ms": 690.78,
+          "p95ms": 763.84,
+          "p99ms": 798.17
+        },
+        "momoCallback": {
+          "n": 200,
+          "p50ms": 293.14,
+          "p95ms": 435.58,
+          "p99ms": 447.3
+        },
+        "confirmedJourney": {
+          "n": 360,
+          "p50ms": 3795.01,
+          "p95ms": 3997.19,
+          "p99ms": 4016.75
+        },
+        "vnpayCallback": {
+          "n": 200,
+          "p50ms": 247.02,
+          "p95ms": 443.1,
+          "p99ms": 451.44
+        },
+        "declinedJourney": {
+          "n": 40,
+          "p50ms": 3766.21,
+          "p95ms": 3993.66,
+          "p99ms": 3994.28
+        }
+      }
+    },
+    "old3": {
+      "revision": "87c53d7",
+      "apiMask": null,
+      "stackMask": null,
+      "sessions": 1000,
+      "peakInFlight": 1000,
+      "elapsedMs": 4226.79,
+      "diagnostics": {
+        "mapBytes": 27752100,
+        "driverCpuSeconds": 4.47,
+        "driverMaxLagMs": 285.21,
+        "hostBusyPercent": 83.4
+      },
+      "sessionsPerSecond": 236.59,
+      "holds": 600,
+      "conflicts": 100,
+      "released": 150,
+      "confirmed": 360,
+      "cancelled": 40,
+      "pending": 50,
+      "verifiedSeatLinks": 410,
+      "redisLocks": 410,
+      "apiCpuSeconds": 19.69,
+      "apiPeakWorkingSetMiB": 290.66,
+      "redisCommands": 2748,
+      "redisPeakMiB": 1.34,
+      "redisEvictions": 0,
+      "mysqlPeakConnections": 68,
+      "mysqlStatements": 17740,
+      "mysqlDeadlocks": null,
+      "mysqlRowLockWaits": 0,
+      "timings": {
+        "map": {
+          "n": 1000,
+          "p50ms": 1759.82,
+          "p95ms": 1958.29,
+          "p99ms": 1967.3
+        },
+        "Lock": {
+          "n": 700,
+          "p50ms": 746.93,
+          "p95ms": 1250.99,
+          "p99ms": 1464.76
+        },
+        "Unlock": {
+          "n": 150,
+          "p50ms": 382.85,
+          "p95ms": 770.34,
+          "p99ms": 806.19
+        },
+        "booking": {
+          "n": 450,
+          "p50ms": 843.76,
+          "p95ms": 1955.61,
+          "p99ms": 1998.24
+        },
+        "vnpayCreate": {
+          "n": 200,
+          "p50ms": 671.07,
+          "p95ms": 840.44,
+          "p99ms": 942.55
+        },
+        "momoCreate": {
+          "n": 200,
+          "p50ms": 731.69,
+          "p95ms": 957.84,
+          "p99ms": 1056.69
+        },
+        "momoCallback": {
+          "n": 200,
+          "p50ms": 279.35,
+          "p95ms": 508.42,
+          "p99ms": 513.68
+        },
+        "confirmedJourney": {
+          "n": 360,
+          "p50ms": 4200.3,
+          "p95ms": 4212.98,
+          "p99ms": 4218.21
+        },
+        "vnpayCallback": {
+          "n": 200,
+          "p50ms": 332.08,
+          "p95ms": 515.92,
+          "p99ms": 518.97
+        },
+        "declinedJourney": {
+          "n": 40,
+          "p50ms": 4185.75,
+          "p95ms": 4196.57,
+          "p99ms": 4197.64
+        }
+      }
+    },
+    "old4": {
+      "revision": "87c53d7",
+      "apiMask": null,
+      "stackMask": null,
+      "sessions": 1000,
+      "peakInFlight": 1000,
+      "elapsedMs": 14703.89,
+      "diagnostics": {
+        "mapBytes": 27752100,
+        "driverCpuSeconds": 8.5,
+        "driverMaxLagMs": 2006.97,
+        "hostBusyPercent": 42
+      },
+      "sessionsPerSecond": 68.01,
+      "holds": 600,
+      "conflicts": 100,
+      "released": 150,
+      "confirmed": 360,
+      "cancelled": 40,
+      "pending": 50,
+      "verifiedSeatLinks": 410,
+      "redisLocks": 410,
+      "apiCpuSeconds": 25.8,
+      "apiPeakWorkingSetMiB": 282.14,
+      "redisCommands": 2746,
+      "redisPeakMiB": 1.33,
+      "redisEvictions": 0,
+      "mysqlPeakConnections": 101,
+      "mysqlStatements": 17178,
+      "mysqlDeadlocks": null,
+      "mysqlRowLockWaits": 0,
+      "timings": {
+        "map": {
+          "n": 1000,
+          "p50ms": 6483.38,
+          "p95ms": 7196.51,
+          "p99ms": 7291.86
+        },
+        "Lock": {
+          "n": 700,
+          "p50ms": 1859.33,
+          "p95ms": 2752.8,
+          "p99ms": 3010.53
+        },
+        "Unlock": {
+          "n": 150,
+          "p50ms": 674.56,
+          "p95ms": 1698.05,
+          "p99ms": 1843.33
+        },
+        "booking": {
+          "n": 450,
+          "p50ms": 3393.68,
+          "p95ms": 6767.08,
+          "p99ms": 6947.25
+        },
+        "vnpayCreate": {
+          "n": 200,
+          "p50ms": 1607.2,
+          "p95ms": 2134.61,
+          "p99ms": 2167.07
+        },
+        "momoCreate": {
+          "n": 200,
+          "p50ms": 2768.05,
+          "p95ms": 3424.36,
+          "p99ms": 3546.93
+        },
+        "vnpayCallback": {
+          "n": 200,
+          "p50ms": 1438.92,
+          "p95ms": 1772.5,
+          "p99ms": 1787.41
+        },
+        "confirmedJourney": {
+          "n": 360,
+          "p50ms": 14513.34,
+          "p95ms": 14666.43,
+          "p99ms": 14688.08
+        },
+        "declinedJourney": {
+          "n": 40,
+          "p50ms": 14536.71,
+          "p95ms": 14590.35,
+          "p99ms": 14594.95
+        },
+        "momoCallback": {
+          "n": 200,
+          "p50ms": 673.52,
+          "p95ms": 1299.74,
+          "p99ms": 1349.1
+        }
+      }
+    },
+    "new4": {
+      "revision": "2c601c5",
+      "apiMask": null,
+      "stackMask": null,
+      "sessions": 1000,
+      "peakInFlight": 1000,
+      "elapsedMs": 14030.17,
+      "diagnostics": {
+        "mapBytes": 27752100,
+        "driverCpuSeconds": 7.8,
+        "driverMaxLagMs": 1625.29,
+        "hostBusyPercent": 42
+      },
+      "sessionsPerSecond": 71.27,
+      "holds": 600,
+      "conflicts": 100,
+      "released": 150,
+      "confirmed": 360,
+      "cancelled": 40,
+      "pending": 50,
+      "verifiedSeatLinks": 410,
+      "redisLocks": 410,
+      "apiCpuSeconds": 24.28,
+      "apiPeakWorkingSetMiB": 280.52,
+      "redisCommands": 2745,
+      "redisPeakMiB": 1.33,
+      "redisEvictions": 0,
+      "mysqlPeakConnections": 71,
+      "mysqlStatements": 17398,
+      "mysqlDeadlocks": null,
+      "mysqlRowLockWaits": 0,
+      "timings": {
+        "map": {
+          "n": 1000,
+          "p50ms": 3680.68,
+          "p95ms": 7191.46,
+          "p99ms": 7208.71
+        },
+        "Lock": {
+          "n": 700,
+          "p50ms": 3062.87,
+          "p95ms": 4132.53,
+          "p99ms": 4335.87
+        },
+        "Unlock": {
+          "n": 150,
+          "p50ms": 949.12,
+          "p95ms": 3184.28,
+          "p99ms": 3213.43
+        },
+        "booking": {
+          "n": 450,
+          "p50ms": 4143.15,
+          "p95ms": 5106.8,
+          "p99ms": 5261.05
+        },
+        "vnpayCreate": {
+          "n": 200,
+          "p50ms": 1887.62,
+          "p95ms": 2561.35,
+          "p99ms": 2597.41
+        },
+        "momoCreate": {
+          "n": 200,
+          "p50ms": 2610.93,
+          "p95ms": 3295.33,
+          "p99ms": 3348.62
+        },
+        "vnpayCallback": {
+          "n": 200,
+          "p50ms": 1519.61,
+          "p95ms": 1999.29,
+          "p99ms": 2012.21
+        },
+        "confirmedJourney": {
+          "n": 360,
+          "p50ms": 13935.55,
+          "p95ms": 13995.91,
+          "p99ms": 14021.27
+        },
+        "declinedJourney": {
+          "n": 40,
+          "p50ms": 13882.24,
+          "p95ms": 13920.14,
+          "p99ms": 13920.9
+        },
+        "momoCallback": {
+          "n": 200,
+          "p50ms": 882.14,
+          "p95ms": 1576.7,
+          "p99ms": 1596.65
+        }
+      }
+    },
+    "new5": {
+      "revision": "2c601c5",
+      "apiMask": null,
+      "stackMask": null,
+      "sessions": 1000,
+      "peakInFlight": 1000,
+      "elapsedMs": 14567.65,
+      "diagnostics": {
+        "mapBytes": 27752100,
+        "driverCpuSeconds": 7.7,
+        "driverMaxLagMs": 1852.83,
+        "hostBusyPercent": 45.5
+      },
+      "sessionsPerSecond": 68.65,
+      "holds": 600,
+      "conflicts": 100,
+      "released": 150,
+      "confirmed": 360,
+      "cancelled": 40,
+      "pending": 50,
+      "verifiedSeatLinks": 410,
+      "redisLocks": 410,
+      "apiCpuSeconds": 23.56,
+      "apiPeakWorkingSetMiB": 288.5,
+      "redisCommands": 2744,
+      "redisPeakMiB": 1.33,
+      "redisEvictions": 0,
+      "mysqlPeakConnections": 44,
+      "mysqlStatements": 17390,
+      "mysqlDeadlocks": null,
+      "mysqlRowLockWaits": 0,
+      "timings": {
+        "map": {
+          "n": 1000,
+          "p50ms": 4173.38,
+          "p95ms": 5035.67,
+          "p99ms": 7631.2
+        },
+        "Lock": {
+          "n": 700,
+          "p50ms": 3012.16,
+          "p95ms": 4138.89,
+          "p99ms": 4363.02
+        },
+        "Unlock": {
+          "n": 150,
+          "p50ms": 1000.26,
+          "p95ms": 2936.69,
+          "p99ms": 3056.72
+        },
+        "booking": {
+          "n": 450,
+          "p50ms": 4030.14,
+          "p95ms": 4983.48,
+          "p99ms": 5324.51
+        },
+        "vnpayCreate": {
+          "n": 200,
+          "p50ms": 1633.51,
+          "p95ms": 2245.83,
+          "p99ms": 2303.21
+        },
+        "momoCreate": {
+          "n": 200,
+          "p50ms": 2645.61,
+          "p95ms": 3094.95,
+          "p99ms": 3544.77
+        },
+        "vnpayCallback": {
+          "n": 200,
+          "p50ms": 1615.98,
+          "p95ms": 1955.56,
+          "p99ms": 1964.67
+        },
+        "confirmedJourney": {
+          "n": 360,
+          "p50ms": 14418.82,
+          "p95ms": 14533.15,
+          "p99ms": 14547.88
+        },
+        "declinedJourney": {
+          "n": 40,
+          "p50ms": 14327.4,
+          "p95ms": 14417.35,
+          "p99ms": 14419.82
+        },
+        "momoCallback": {
+          "n": 200,
+          "p50ms": 798.6,
+          "p95ms": 1842.74,
+          "p99ms": 1857.96
+        }
+      }
+    },
+    "old5": {
+      "revision": "87c53d7",
+      "apiMask": null,
+      "stackMask": null,
+      "sessions": 1000,
+      "peakInFlight": 1000,
+      "elapsedMs": 14874.66,
+      "diagnostics": {
+        "mapBytes": 27752100,
+        "driverCpuSeconds": 8.8,
+        "driverMaxLagMs": 1565.52,
+        "hostBusyPercent": 38.9
+      },
+      "sessionsPerSecond": 67.23,
+      "holds": 600,
+      "conflicts": 100,
+      "released": 150,
+      "confirmed": 360,
+      "cancelled": 40,
+      "pending": 50,
+      "verifiedSeatLinks": 410,
+      "redisLocks": 410,
+      "apiCpuSeconds": 26.67,
+      "apiPeakWorkingSetMiB": 286.45,
+      "redisCommands": 2745,
+      "redisPeakMiB": 1.33,
+      "redisEvictions": 0,
+      "mysqlPeakConnections": 101,
+      "mysqlStatements": 17393,
+      "mysqlDeadlocks": null,
+      "mysqlRowLockWaits": 0,
+      "timings": {
+        "map": {
+          "n": 1000,
+          "p50ms": 4621.97,
+          "p95ms": 5264.9,
+          "p99ms": 5296.26
+        },
+        "Lock": {
+          "n": 700,
+          "p50ms": 3044.62,
+          "p95ms": 4152.89,
+          "p99ms": 4344.56
+        },
+        "Unlock": {
+          "n": 150,
+          "p50ms": 947.43,
+          "p95ms": 3153.96,
+          "p99ms": 3230.82
+        },
+        "booking": {
+          "n": 450,
+          "p50ms": 3840.43,
+          "p95ms": 5003,
+          "p99ms": 5100.45
+        },
+        "vnpayCreate": {
+          "n": 200,
+          "p50ms": 1576.38,
+          "p95ms": 2298.35,
+          "p99ms": 2348.14
+        },
+        "momoCreate": {
+          "n": 200,
+          "p50ms": 2890.79,
+          "p95ms": 3768.23,
+          "p99ms": 3977.39
+        },
+        "vnpayCallback": {
+          "n": 200,
+          "p50ms": 1760.34,
+          "p95ms": 2109.13,
+          "p99ms": 2120.28
+        },
+        "confirmedJourney": {
+          "n": 360,
+          "p50ms": 14653.48,
+          "p95ms": 14838.49,
+          "p99ms": 14856.76
+        },
+        "declinedJourney": {
+          "n": 40,
+          "p50ms": 14582.55,
+          "p95ms": 14760.75,
+          "p99ms": 14763.59
+        },
+        "momoCallback": {
+          "n": 200,
+          "p50ms": 683.8,
+          "p95ms": 1545.46,
+          "p99ms": 1888.87
+        }
+      }
+    },
+    "old6": {
+      "revision": "87c53d7",
+      "apiMask": 5,
+      "stackMask": null,
+      "sessions": 1000,
+      "peakInFlight": 1000,
+      "elapsedMs": 8277.4,
+      "diagnostics": {
+        "mapBytes": 27752100,
+        "driverCpuSeconds": 8.27,
+        "driverMaxLagMs": 471.07,
+        "hostBusyPercent": 48.8
+      },
+      "sessionsPerSecond": 120.81,
+      "holds": 600,
+      "conflicts": 100,
+      "released": 150,
+      "confirmed": 360,
+      "cancelled": 40,
+      "pending": 50,
+      "verifiedSeatLinks": 410,
+      "redisLocks": 410,
+      "apiCpuSeconds": 13.39,
+      "apiPeakWorkingSetMiB": 278.92,
+      "redisCommands": 2744,
+      "redisPeakMiB": 1.33,
+      "redisEvictions": 0,
+      "mysqlPeakConnections": 101,
+      "mysqlStatements": 17610,
+      "mysqlDeadlocks": null,
+      "mysqlRowLockWaits": 0,
+      "timings": {
+        "map": {
+          "n": 1000,
+          "p50ms": 4641.63,
+          "p95ms": 5031.88,
+          "p99ms": 5775.71
+        },
+        "Lock": {
+          "n": 700,
+          "p50ms": 725.85,
+          "p95ms": 1078.92,
+          "p99ms": 1118.12
+        },
+        "booking": {
+          "n": 450,
+          "p50ms": 1672.92,
+          "p95ms": 2193.17,
+          "p99ms": 2241.85
+        },
+        "Unlock": {
+          "n": 150,
+          "p50ms": 594.96,
+          "p95ms": 817.29,
+          "p99ms": 844.91
+        },
+        "vnpayCreate": {
+          "n": 200,
+          "p50ms": 1215.42,
+          "p95ms": 2373.91,
+          "p99ms": 2384.94
+        },
+        "momoCreate": {
+          "n": 200,
+          "p50ms": 1608.13,
+          "p95ms": 2616.74,
+          "p99ms": 2986.47
+        },
+        "vnpayCallback": {
+          "n": 200,
+          "p50ms": 637.09,
+          "p95ms": 1005.01,
+          "p99ms": 1011.65
+        },
+        "confirmedJourney": {
+          "n": 360,
+          "p50ms": 8026.46,
+          "p95ms": 8162.13,
+          "p99ms": 8175.6
+        },
+        "momoCallback": {
+          "n": 200,
+          "p50ms": 548.48,
+          "p95ms": 792.38,
+          "p99ms": 797.89
+        },
+        "declinedJourney": {
+          "n": 40,
+          "p50ms": 8094.24,
+          "p95ms": 8144.93,
+          "p99ms": 8149.87
+        }
+      }
+    },
+    "new6": {
+      "revision": "2c601c5",
+      "apiMask": 5,
+      "stackMask": null,
+      "sessions": 1000,
+      "peakInFlight": 1000,
+      "elapsedMs": 7770.73,
+      "diagnostics": {
+        "mapBytes": 27752100,
+        "driverCpuSeconds": 7.27,
+        "driverMaxLagMs": 680.53,
+        "hostBusyPercent": 51.7
+      },
+      "sessionsPerSecond": 128.69,
+      "holds": 600,
+      "conflicts": 100,
+      "released": 150,
+      "confirmed": 360,
+      "cancelled": 40,
+      "pending": 50,
+      "verifiedSeatLinks": 410,
+      "redisLocks": 410,
+      "apiCpuSeconds": 12.16,
+      "apiPeakWorkingSetMiB": 283.43,
+      "redisCommands": 2749,
+      "redisPeakMiB": 1.34,
+      "redisEvictions": 0,
+      "mysqlPeakConnections": 39,
+      "mysqlStatements": 17502,
+      "mysqlDeadlocks": null,
+      "mysqlRowLockWaits": 0,
+      "timings": {
+        "map": {
+          "n": 1000,
+          "p50ms": 2524.33,
+          "p95ms": 4734.32,
+          "p99ms": 4760.52
+        },
+        "Lock": {
+          "n": 700,
+          "p50ms": 1096.02,
+          "p95ms": 1977.6,
+          "p99ms": 2081.24
+        },
+        "Unlock": {
+          "n": 150,
+          "p50ms": 759.22,
+          "p95ms": 1594.3,
+          "p99ms": 1682.08
+        },
+        "booking": {
+          "n": 450,
+          "p50ms": 1794.08,
+          "p95ms": 2822.59,
+          "p99ms": 2870.73
+        },
+        "vnpayCreate": {
+          "n": 200,
+          "p50ms": 1417.25,
+          "p95ms": 1667.65,
+          "p99ms": 1722.22
+        },
+        "momoCreate": {
+          "n": 200,
+          "p50ms": 1802.41,
+          "p95ms": 2051.35,
+          "p99ms": 2068.34
+        },
+        "vnpayCallback": {
+          "n": 200,
+          "p50ms": 810.58,
+          "p95ms": 1005.39,
+          "p99ms": 1011.36
+        },
+        "confirmedJourney": {
+          "n": 360,
+          "p50ms": 7642.72,
+          "p95ms": 7728.13,
+          "p99ms": 7752.4
+        },
+        "momoCallback": {
+          "n": 200,
+          "p50ms": 482.4,
+          "p95ms": 962.93,
+          "p99ms": 1005.77
+        },
+        "declinedJourney": {
+          "n": 40,
+          "p50ms": 7567.93,
+          "p95ms": 7639.57,
+          "p99ms": 7644.68
+        }
+      }
+    },
+    "new7": {
+      "revision": "2c601c5",
+      "apiMask": 5,
+      "stackMask": null,
+      "sessions": 1000,
+      "peakInFlight": 1000,
+      "elapsedMs": 7658.53,
+      "diagnostics": {
+        "mapBytes": 27752100,
+        "driverCpuSeconds": 6.84,
+        "driverMaxLagMs": 592.45,
+        "hostBusyPercent": 47.5
+      },
+      "sessionsPerSecond": 130.57,
+      "holds": 600,
+      "conflicts": 100,
+      "released": 150,
+      "confirmed": 360,
+      "cancelled": 40,
+      "pending": 50,
+      "verifiedSeatLinks": 410,
+      "redisLocks": 410,
+      "apiCpuSeconds": 11.88,
+      "apiPeakWorkingSetMiB": 277.49,
+      "redisCommands": 2746,
+      "redisPeakMiB": 1.33,
+      "redisEvictions": 0,
+      "mysqlPeakConnections": 53,
+      "mysqlStatements": 17268,
+      "mysqlDeadlocks": null,
+      "mysqlRowLockWaits": 0,
+      "timings": {
+        "map": {
+          "n": 1000,
+          "p50ms": 3069.57,
+          "p95ms": 4365.04,
+          "p99ms": 4388.9
+        },
+        "Lock": {
+          "n": 700,
+          "p50ms": 651.74,
+          "p95ms": 1431.06,
+          "p99ms": 1651.71
+        },
+        "Unlock": {
+          "n": 150,
+          "p50ms": 800.55,
+          "p95ms": 1045.14,
+          "p99ms": 1060.3
+        },
+        "booking": {
+          "n": 450,
+          "p50ms": 1545.01,
+          "p95ms": 2915.54,
+          "p99ms": 2979.6
+        },
+        "vnpayCreate": {
+          "n": 200,
+          "p50ms": 1130.9,
+          "p95ms": 1585.07,
+          "p99ms": 1620.67
+        },
+        "momoCreate": {
+          "n": 200,
+          "p50ms": 2007.09,
+          "p95ms": 2288.69,
+          "p99ms": 2571.74
+        },
+        "vnpayCallback": {
+          "n": 200,
+          "p50ms": 1352.65,
+          "p95ms": 1444.55,
+          "p99ms": 1450.82
+        },
+        "confirmedJourney": {
+          "n": 360,
+          "p50ms": 7555.16,
+          "p95ms": 7628.34,
+          "p99ms": 7640.42
+        },
+        "momoCallback": {
+          "n": 200,
+          "p50ms": 557.65,
+          "p95ms": 1290.41,
+          "p99ms": 1318.35
+        },
+        "declinedJourney": {
+          "n": 40,
+          "p50ms": 7521.64,
+          "p95ms": 7541.28,
+          "p99ms": 7544.98
+        }
+      }
+    },
+    "old7": {
+      "revision": "87c53d7",
+      "apiMask": 5,
+      "stackMask": null,
+      "sessions": 1000,
+      "peakInFlight": 1000,
+      "elapsedMs": 5428.46,
+      "diagnostics": {
+        "mapBytes": 27752100,
+        "driverCpuSeconds": 3.41,
+        "driverMaxLagMs": 108.33,
+        "hostBusyPercent": 49.8
+      },
+      "sessionsPerSecond": 184.21,
+      "holds": 600,
+      "conflicts": 100,
+      "released": 150,
+      "confirmed": 360,
+      "cancelled": 40,
+      "pending": 50,
+      "verifiedSeatLinks": 410,
+      "redisLocks": 410,
+      "apiCpuSeconds": 10.16,
+      "apiPeakWorkingSetMiB": 270.69,
+      "redisCommands": 2751,
+      "redisPeakMiB": 1.34,
+      "redisEvictions": 0,
+      "mysqlPeakConnections": 101,
+      "mysqlStatements": 18082,
+      "mysqlDeadlocks": null,
+      "mysqlRowLockWaits": 0,
+      "timings": {
+        "map": {
+          "n": 1000,
+          "p50ms": 1845.07,
+          "p95ms": 1932.04,
+          "p99ms": 1951.03
+        },
+        "Lock": {
+          "n": 700,
+          "p50ms": 1827.87,
+          "p95ms": 2139.39,
+          "p99ms": 2470.18
+        },
+        "booking": {
+          "n": 450,
+          "p50ms": 903.71,
+          "p95ms": 1410.65,
+          "p99ms": 1475.35
+        },
+        "vnpayCreate": {
+          "n": 200,
+          "p50ms": 608.56,
+          "p95ms": 1416.05,
+          "p99ms": 1497.89
+        },
+        "vnpayCallback": {
+          "n": 200,
+          "p50ms": 408.74,
+          "p95ms": 768.52,
+          "p99ms": 1007.92
+        },
+        "confirmedJourney": {
+          "n": 360,
+          "p50ms": 4977.38,
+          "p95ms": 5371.62,
+          "p99ms": 5387.44
+        },
+        "Unlock": {
+          "n": 150,
+          "p50ms": 1463.41,
+          "p95ms": 1722.72,
+          "p99ms": 1735.55
+        },
+        "declinedJourney": {
+          "n": 40,
+          "p50ms": 5330.7,
+          "p95ms": 5363.7,
+          "p99ms": 5366.65
+        },
+        "momoCreate": {
+          "n": 200,
+          "p50ms": 1489.82,
+          "p95ms": 2121.69,
+          "p99ms": 2600.42
+        },
+        "momoCallback": {
+          "n": 200,
+          "p50ms": 474.88,
+          "p95ms": 663.5,
+          "p99ms": 786.21
+        }
+      }
+    },
+    "newP1": {
+      "revision": "2c601c5",
+      "apiMask": null,
+      "stackMask": 85,
+      "sessions": 1000,
+      "peakInFlight": 1000,
+      "elapsedMs": 5932.69,
+      "diagnostics": {
+        "mapBytes": 27752100,
+        "driverCpuSeconds": 2.94,
+        "driverMaxLagMs": 320.34,
+        "hostBusyPercent": 46.1
+      },
+      "sessionsPerSecond": 168.56,
+      "holds": 600,
+      "conflicts": 100,
+      "released": 150,
+      "confirmed": 360,
+      "cancelled": 40,
+      "pending": 50,
+      "verifiedSeatLinks": 410,
+      "redisLocks": 410,
+      "apiCpuSeconds": 12.75,
+      "apiPeakWorkingSetMiB": 269,
+      "redisCommands": 2744,
+      "redisPeakMiB": 1.33,
+      "redisEvictions": 0,
+      "mysqlPeakConnections": 75,
+      "mysqlStatements": 19928,
+      "mysqlDeadlocks": null,
+      "mysqlRowLockWaits": 0,
+      "timings": {
+        "map": {
+          "n": 1000,
+          "p50ms": 2880.25,
+          "p95ms": 3853.12,
+          "p99ms": 3874.98
+        },
+        "Lock": {
+          "n": 700,
+          "p50ms": 520.53,
+          "p95ms": 1427.67,
+          "p99ms": 1647.02
+        },
+        "Unlock": {
+          "n": 150,
+          "p50ms": 488.43,
+          "p95ms": 900.32,
+          "p99ms": 937.01
+        },
+        "booking": {
+          "n": 450,
+          "p50ms": 1113.3,
+          "p95ms": 2265.14,
+          "p99ms": 2304.8
+        },
+        "vnpayCreate": {
+          "n": 200,
+          "p50ms": 801.8,
+          "p95ms": 957.63,
+          "p99ms": 964.35
+        },
+        "momoCreate": {
+          "n": 200,
+          "p50ms": 992.97,
+          "p95ms": 1230.4,
+          "p99ms": 1245.95
+        },
+        "vnpayCallback": {
+          "n": 200,
+          "p50ms": 683.33,
+          "p95ms": 833.53,
+          "p99ms": 840.53
+        },
+        "confirmedJourney": {
+          "n": 360,
+          "p50ms": 5895.2,
+          "p95ms": 5908.77,
+          "p99ms": 5910.94
+        },
+        "momoCallback": {
+          "n": 200,
+          "p50ms": 313.4,
+          "p95ms": 689.9,
+          "p99ms": 824.75
+        },
+        "declinedJourney": {
+          "n": 40,
+          "p50ms": 5884.86,
+          "p95ms": 5893.74,
+          "p99ms": 5903.64
+        }
+      }
+    },
+    "newE1": {
+      "revision": "2c601c5",
+      "apiMask": null,
+      "stackMask": 3840,
+      "sessions": 1000,
+      "peakInFlight": 1000,
+      "elapsedMs": 10283.16,
+      "diagnostics": {
+        "mapBytes": 27752100,
+        "driverCpuSeconds": 6.08,
+        "driverMaxLagMs": 839.39,
+        "hostBusyPercent": 41.2
+      },
+      "sessionsPerSecond": 97.25,
+      "holds": 600,
+      "conflicts": 100,
+      "released": 150,
+      "confirmed": 360,
+      "cancelled": 40,
+      "pending": 50,
+      "verifiedSeatLinks": 410,
+      "redisLocks": 410,
+      "apiCpuSeconds": 18.7,
+      "apiPeakWorkingSetMiB": 270.91,
+      "redisCommands": 2744,
+      "redisPeakMiB": 1.33,
+      "redisEvictions": 0,
+      "mysqlPeakConnections": 55,
+      "mysqlStatements": 17661,
+      "mysqlDeadlocks": null,
+      "mysqlRowLockWaits": 0,
+      "timings": {
+        "map": {
+          "n": 1000,
+          "p50ms": 5461.76,
+          "p95ms": 5786.28,
+          "p99ms": 5813.88
+        },
+        "Lock": {
+          "n": 700,
+          "p50ms": 711.62,
+          "p95ms": 2052.33,
+          "p99ms": 2176.82
+        },
+        "Unlock": {
+          "n": 150,
+          "p50ms": 641.21,
+          "p95ms": 970.14,
+          "p99ms": 1030.48
+        },
+        "booking": {
+          "n": 450,
+          "p50ms": 3252.11,
+          "p95ms": 3741.22,
+          "p99ms": 4509.29
+        },
+        "vnpayCreate": {
+          "n": 200,
+          "p50ms": 1395.97,
+          "p95ms": 1635.56,
+          "p99ms": 1643.08
+        },
+        "momoCreate": {
+          "n": 200,
+          "p50ms": 1957.89,
+          "p95ms": 2410.07,
+          "p99ms": 2434.68
+        },
+        "vnpayCallback": {
+          "n": 200,
+          "p50ms": 1443.07,
+          "p95ms": 1537.62,
+          "p99ms": 1541.82
+        },
+        "confirmedJourney": {
+          "n": 360,
+          "p50ms": 10192.46,
+          "p95ms": 10250.05,
+          "p99ms": 10265.24
+        },
+        "momoCallback": {
+          "n": 200,
+          "p50ms": 629.19,
+          "p95ms": 1210.83,
+          "p99ms": 1232.26
+        },
+        "declinedJourney": {
+          "n": 40,
+          "p50ms": 10184.51,
+          "p95ms": 10200.09,
+          "p99ms": 10202.39
+        }
+      }
+    },
+    "newE2": {
+      "revision": "2c601c5",
+      "apiMask": null,
+      "stackMask": 3840,
+      "sessions": 1000,
+      "peakInFlight": 1000,
+      "elapsedMs": 9862.36,
+      "diagnostics": {
+        "mapBytes": 27752100,
+        "driverCpuSeconds": 6.16,
+        "driverMaxLagMs": 1306.53,
+        "hostBusyPercent": 42.7
+      },
+      "sessionsPerSecond": 101.4,
+      "holds": 600,
+      "conflicts": 100,
+      "released": 150,
+      "confirmed": 360,
+      "cancelled": 40,
+      "pending": 50,
+      "verifiedSeatLinks": 410,
+      "redisLocks": 410,
+      "apiCpuSeconds": 18.25,
+      "apiPeakWorkingSetMiB": 275.69,
+      "redisCommands": 2744,
+      "redisPeakMiB": 1.32,
+      "redisEvictions": 0,
+      "mysqlPeakConnections": 84,
+      "mysqlStatements": 17077,
+      "mysqlDeadlocks": null,
+      "mysqlRowLockWaits": 0,
+      "timings": {
+        "map": {
+          "n": 1000,
+          "p50ms": 3089.52,
+          "p95ms": 5426.35,
+          "p99ms": 5490.71
+        },
+        "Lock": {
+          "n": 700,
+          "p50ms": 876.09,
+          "p95ms": 2509.57,
+          "p99ms": 2711.67
+        },
+        "Unlock": {
+          "n": 150,
+          "p50ms": 819.39,
+          "p95ms": 2050.32,
+          "p99ms": 2148.81
+        },
+        "booking": {
+          "n": 450,
+          "p50ms": 2594.89,
+          "p95ms": 4250.76,
+          "p99ms": 4315.52
+        },
+        "vnpayCreate": {
+          "n": 200,
+          "p50ms": 1276.64,
+          "p95ms": 1599.89,
+          "p99ms": 1611.8
+        },
+        "momoCreate": {
+          "n": 200,
+          "p50ms": 2332.65,
+          "p95ms": 2518.29,
+          "p99ms": 2529.85
+        },
+        "vnpayCallback": {
+          "n": 200,
+          "p50ms": 1361.66,
+          "p95ms": 1562.89,
+          "p99ms": 1570.33
+        },
+        "confirmedJourney": {
+          "n": 360,
+          "p50ms": 9701.41,
+          "p95ms": 9833.62,
+          "p99ms": 9845.2
+        },
+        "declinedJourney": {
+          "n": 40,
+          "p50ms": 9754.4,
+          "p95ms": 9781.16,
+          "p99ms": 9784.21
+        },
+        "momoCallback": {
+          "n": 200,
+          "p50ms": 560.41,
+          "p95ms": 1040.05,
+          "p99ms": 1073.26
+        }
+      }
+    },
+    "newP2": {
+      "revision": "2c601c5",
+      "apiMask": null,
+      "stackMask": 85,
+      "sessions": 1000,
+      "peakInFlight": 1000,
+      "elapsedMs": 5993.6,
+      "diagnostics": {
+        "mapBytes": 27752100,
+        "driverCpuSeconds": 3.23,
+        "driverMaxLagMs": 803.73,
+        "hostBusyPercent": 60.9
+      },
+      "sessionsPerSecond": 166.84,
+      "holds": 600,
+      "conflicts": 100,
+      "released": 150,
+      "confirmed": 360,
+      "cancelled": 40,
+      "pending": 50,
+      "verifiedSeatLinks": 410,
+      "redisLocks": 410,
+      "apiCpuSeconds": 12.98,
+      "apiPeakWorkingSetMiB": 266.08,
+      "redisCommands": 2745,
+      "redisPeakMiB": 1.34,
+      "redisEvictions": 0,
+      "mysqlPeakConnections": 101,
+      "mysqlStatements": 19290,
+      "mysqlDeadlocks": null,
+      "mysqlRowLockWaits": 0,
+      "timings": {
+        "map": {
+          "n": 1000,
+          "p50ms": 2869.84,
+          "p95ms": 3054.9,
+          "p99ms": 3069.39
+        },
+        "Lock": {
+          "n": 700,
+          "p50ms": 951.05,
+          "p95ms": 1484.54,
+          "p99ms": 1664.66
+        },
+        "Unlock": {
+          "n": 150,
+          "p50ms": 554.03,
+          "p95ms": 900,
+          "p99ms": 912.28
+        },
+        "booking": {
+          "n": 450,
+          "p50ms": 1087.02,
+          "p95ms": 2355.54,
+          "p99ms": 2393.47
+        },
+        "vnpayCreate": {
+          "n": 200,
+          "p50ms": 710.43,
+          "p95ms": 836.43,
+          "p99ms": 964.54
+        },
+        "momoCreate": {
+          "n": 200,
+          "p50ms": 1054.35,
+          "p95ms": 1273.55,
+          "p99ms": 1288.05
+        },
+        "vnpayCallback": {
+          "n": 200,
+          "p50ms": 729.42,
+          "p95ms": 817.7,
+          "p99ms": 819.98
+        },
+        "confirmedJourney": {
+          "n": 360,
+          "p50ms": 5950.17,
+          "p95ms": 5975.34,
+          "p99ms": 5980.22
+        },
+        "momoCallback": {
+          "n": 200,
+          "p50ms": 403.47,
+          "p95ms": 740.06,
+          "p99ms": 805.81
+        },
+        "declinedJourney": {
+          "n": 40,
+          "p50ms": 5942.24,
+          "p95ms": 5951.3,
+          "p99ms": 5951.63
+        }
+      }
+    },
+    "oldP1": {
+      "revision": "87c53d7",
+      "apiMask": null,
+      "stackMask": 85,
+      "sessions": 1000,
+      "peakInFlight": 1000,
+      "elapsedMs": 6609.49,
+      "diagnostics": {
+        "mapBytes": 27752100,
+        "driverCpuSeconds": 3.83,
+        "driverMaxLagMs": 363.86,
+        "hostBusyPercent": 56.8
+      },
+      "sessionsPerSecond": 151.3,
+      "holds": 600,
+      "conflicts": 100,
+      "released": 150,
+      "confirmed": 360,
+      "cancelled": 40,
+      "pending": 50,
+      "verifiedSeatLinks": 410,
+      "redisLocks": 410,
+      "apiCpuSeconds": 12.53,
+      "apiPeakWorkingSetMiB": 271.36,
+      "redisCommands": 2745,
+      "redisPeakMiB": 1.33,
+      "redisEvictions": 0,
+      "mysqlPeakConnections": 67,
+      "mysqlStatements": 17919,
+      "mysqlDeadlocks": null,
+      "mysqlRowLockWaits": 0,
+      "timings": {
+        "map": {
+          "n": 1000,
+          "p50ms": 3857.83,
+          "p95ms": 4054.62,
+          "p99ms": 4476.32
+        },
+        "Lock": {
+          "n": 700,
+          "p50ms": 469.93,
+          "p95ms": 1897.92,
+          "p99ms": 2569.59
+        },
+        "Unlock": {
+          "n": 150,
+          "p50ms": 1159.33,
+          "p95ms": 1928.31,
+          "p99ms": 1955.18
+        },
+        "booking": {
+          "n": 450,
+          "p50ms": 1029.26,
+          "p95ms": 1893.38,
+          "p99ms": 1985.32
+        },
+        "vnpayCreate": {
+          "n": 200,
+          "p50ms": 962.8,
+          "p95ms": 1092,
+          "p99ms": 1188.77
+        },
+        "momoCreate": {
+          "n": 200,
+          "p50ms": 1022.1,
+          "p95ms": 1138.41,
+          "p99ms": 1206.54
+        },
+        "vnpayCallback": {
+          "n": 200,
+          "p50ms": 602.57,
+          "p95ms": 876.98,
+          "p99ms": 946.92
+        },
+        "confirmedJourney": {
+          "n": 360,
+          "p50ms": 6434.75,
+          "p95ms": 6581.36,
+          "p99ms": 6591.89
+        },
+        "momoCallback": {
+          "n": 200,
+          "p50ms": 615.39,
+          "p95ms": 801.79,
+          "p99ms": 945.77
+        },
+        "declinedJourney": {
+          "n": 40,
+          "p50ms": 6555.97,
+          "p95ms": 6562.15,
+          "p99ms": 6562.4
+        }
+      }
+    },
+    "oldP2": {
+      "revision": "87c53d7",
+      "apiMask": null,
+      "stackMask": 85,
+      "sessions": 1000,
+      "peakInFlight": 1000,
+      "elapsedMs": 6730.01,
+      "diagnostics": {
+        "mapBytes": 27752100,
+        "driverCpuSeconds": 3.8,
+        "driverMaxLagMs": 346.03,
+        "hostBusyPercent": 52.4
+      },
+      "sessionsPerSecond": 148.59,
+      "holds": 600,
+      "conflicts": 100,
+      "released": 150,
+      "confirmed": 360,
+      "cancelled": 40,
+      "pending": 50,
+      "verifiedSeatLinks": 410,
+      "redisLocks": 410,
+      "apiCpuSeconds": 14.33,
+      "apiPeakWorkingSetMiB": 270.25,
+      "redisCommands": 2744,
+      "redisPeakMiB": 1.33,
+      "redisEvictions": 0,
+      "mysqlPeakConnections": 48,
+      "mysqlStatements": 19743,
+      "mysqlDeadlocks": null,
+      "mysqlRowLockWaits": 0,
+      "timings": {
+        "map": {
+          "n": 1000,
+          "p50ms": 3156.45,
+          "p95ms": 4183.13,
+          "p99ms": 4193.4
+        },
+        "Lock": {
+          "n": 700,
+          "p50ms": 767.24,
+          "p95ms": 2102.13,
+          "p99ms": 2188.9
+        },
+        "booking": {
+          "n": 450,
+          "p50ms": 1199.37,
+          "p95ms": 1478.67,
+          "p99ms": 1983.17
+        },
+        "vnpayCreate": {
+          "n": 200,
+          "p50ms": 976.68,
+          "p95ms": 1290.68,
+          "p99ms": 1326.31
+        },
+        "momoCreate": {
+          "n": 200,
+          "p50ms": 1117.99,
+          "p95ms": 1951.31,
+          "p99ms": 2000.15
+        },
+        "vnpayCallback": {
+          "n": 200,
+          "p50ms": 581.81,
+          "p95ms": 1328.69,
+          "p99ms": 1358.62
+        },
+        "confirmedJourney": {
+          "n": 360,
+          "p50ms": 6446.48,
+          "p95ms": 6681.31,
+          "p99ms": 6689.78
+        },
+        "momoCallback": {
+          "n": 200,
+          "p50ms": 587.72,
+          "p95ms": 931.26,
+          "p99ms": 1083.12
+        },
+        "Unlock": {
+          "n": 150,
+          "p50ms": 2346.82,
+          "p95ms": 2615.19,
+          "p99ms": 2627.98
+        },
+        "declinedJourney": {
+          "n": 40,
+          "p50ms": 6500.41,
+          "p95ms": 6668.97,
+          "p99ms": 6689.54
+        }
+      }
+    },
+    "newP3": {
+      "revision": "2c601c5",
+      "apiMask": null,
+      "stackMask": 85,
+      "sessions": 1000,
+      "peakInFlight": 1000,
+      "elapsedMs": 6638.64,
+      "diagnostics": {
+        "mapBytes": 27752100,
+        "driverCpuSeconds": 3.94,
+        "driverMaxLagMs": 485.23,
+        "hostBusyPercent": 66.7
+      },
+      "sessionsPerSecond": 150.63,
+      "holds": 600,
+      "conflicts": 100,
+      "released": 150,
+      "confirmed": 360,
+      "cancelled": 40,
+      "pending": 50,
+      "verifiedSeatLinks": 410,
+      "redisLocks": 410,
+      "apiCpuSeconds": 12.8,
+      "apiPeakWorkingSetMiB": 277.77,
+      "redisCommands": 2744,
+      "redisPeakMiB": 1.33,
+      "redisEvictions": 0,
+      "mysqlPeakConnections": 69,
+      "mysqlStatements": 17812,
+      "mysqlDeadlocks": null,
+      "mysqlRowLockWaits": 0,
+      "timings": {
+        "map": {
+          "n": 1000,
+          "p50ms": 2357.89,
+          "p95ms": 3414.89,
+          "p99ms": 3451.79
+        },
+        "Lock": {
+          "n": 700,
+          "p50ms": 337.19,
+          "p95ms": 878.22,
+          "p99ms": 998.19
+        },
+        "Unlock": {
+          "n": 150,
+          "p50ms": 306.35,
+          "p95ms": 934.83,
+          "p99ms": 957.11
+        },
+        "booking": {
+          "n": 450,
+          "p50ms": 1780.27,
+          "p95ms": 2599.01,
+          "p99ms": 2665.51
+        },
+        "vnpayCreate": {
+          "n": 200,
+          "p50ms": 985.48,
+          "p95ms": 1198.02,
+          "p99ms": 1330.31
+        },
+        "momoCreate": {
+          "n": 200,
+          "p50ms": 1759.81,
+          "p95ms": 1887.2,
+          "p99ms": 2062.18
+        },
+        "vnpayCallback": {
+          "n": 200,
+          "p50ms": 1232.88,
+          "p95ms": 1360.36,
+          "p99ms": 1421.05
+        },
+        "confirmedJourney": {
+          "n": 360,
+          "p50ms": 6580.72,
+          "p95ms": 6615.67,
+          "p99ms": 6625.47
+        },
+        "declinedJourney": {
+          "n": 40,
+          "p50ms": 6587.62,
+          "p95ms": 6595.5,
+          "p99ms": 6596.44
+        },
+        "momoCallback": {
+          "n": 200,
+          "p50ms": 410.87,
+          "p95ms": 843.92,
+          "p99ms": 861.79
+        }
+      }
+    },
+    "oldP3": {
+      "revision": "87c53d7",
+      "apiMask": null,
+      "stackMask": 85,
+      "sessions": 1000,
+      "peakInFlight": 1000,
+      "elapsedMs": 6269.28,
+      "diagnostics": {
+        "mapBytes": 27752100,
+        "driverCpuSeconds": 3.69,
+        "driverMaxLagMs": 288.62,
+        "hostBusyPercent": 52.6
+      },
+      "sessionsPerSecond": 159.51,
+      "holds": 600,
+      "conflicts": 100,
+      "released": 150,
+      "confirmed": 360,
+      "cancelled": 40,
+      "pending": 50,
+      "verifiedSeatLinks": 410,
+      "redisLocks": 410,
+      "apiCpuSeconds": 14.36,
+      "apiPeakWorkingSetMiB": 269.92,
+      "redisCommands": 2745,
+      "redisPeakMiB": 1.34,
+      "redisEvictions": 0,
+      "mysqlPeakConnections": 55,
+      "mysqlStatements": 19008,
+      "mysqlDeadlocks": null,
+      "mysqlRowLockWaits": 0,
+      "timings": {
+        "map": {
+          "n": 1000,
+          "p50ms": 3205.5,
+          "p95ms": 3392.83,
+          "p99ms": 3410.64
+        },
+        "Lock": {
+          "n": 700,
+          "p50ms": 676.34,
+          "p95ms": 1196.28,
+          "p99ms": 1269.2
+        },
+        "Unlock": {
+          "n": 150,
+          "p50ms": 798.98,
+          "p95ms": 1844.12,
+          "p99ms": 1898.35
+        },
+        "booking": {
+          "n": 450,
+          "p50ms": 1035.72,
+          "p95ms": 2239.16,
+          "p99ms": 2321.27
+        },
+        "vnpayCreate": {
+          "n": 200,
+          "p50ms": 747.76,
+          "p95ms": 1289.98,
+          "p99ms": 1370.79
+        },
+        "momoCreate": {
+          "n": 200,
+          "p50ms": 818.89,
+          "p95ms": 1279.87,
+          "p99ms": 1383.49
+        },
+        "vnpayCallback": {
+          "n": 200,
+          "p50ms": 867.46,
+          "p95ms": 1197.75,
+          "p99ms": 1228.59
+        },
+        "confirmedJourney": {
+          "n": 360,
+          "p50ms": 6230.67,
+          "p95ms": 6251.45,
+          "p99ms": 6256.08
+        },
+        "momoCallback": {
+          "n": 200,
+          "p50ms": 906.05,
+          "p95ms": 1186.78,
+          "p99ms": 1207.25
+        },
+        "declinedJourney": {
+          "n": 40,
+          "p50ms": 6231.08,
+          "p95ms": 6232.03,
+          "p99ms": 6233.08
+        }
+      }
+    }
+  },
+  "coreSamples": {
+    "run": "new5",
+    "counter": "Windows Processor Information % Processor Time, logical CPU 0 through 11, rounded",
+    "samples": [
+      {
+        "time": "22:56:24",
+        "utilization": [
+          47,
+          11,
+          38,
+          34,
+          19,
+          34,
+          44,
+          22,
+          100,
+          100,
+          100,
+          100
+        ]
+      },
+      {
+        "time": "22:56:25",
+        "utilization": [
+          29,
+          1,
+          40,
+          14,
+          5,
+          34,
+          35,
+          5,
+          100,
+          100,
+          100,
+          100
+        ]
+      },
+      {
+        "time": "22:56:26",
+        "utilization": [
+          28,
+          0,
+          35,
+          10,
+          8,
+          24,
+          44,
+          11,
+          100,
+          100,
+          100,
+          100
+        ]
+      },
+      {
+        "time": "22:56:27",
+        "utilization": [
+          33,
+          5,
+          36,
+          15,
+          9,
+          32,
+          32,
+          9,
+          100,
+          100,
+          100,
+          100
+        ]
+      },
+      {
+        "time": "22:56:28",
+        "utilization": [
+          29,
+          8,
+          39,
+          18,
+          19,
+          19,
+          19,
+          7,
+          100,
+          100,
+          100,
+          100
+        ]
+      },
+      {
+        "time": "22:56:29",
+        "utilization": [
+          28,
+          1,
+          31,
+          0,
+          37,
+          23,
+          26,
+          11,
+          100,
+          100,
+          100,
+          100
+        ]
+      },
+      {
+        "time": "22:56:31",
+        "utilization": [
+          39,
+          2,
+          29,
+          6,
+          23,
+          26,
+          36,
+          7,
+          100,
+          100,
+          100,
+          100
+        ]
+      },
+      {
+        "time": "22:56:32",
+        "utilization": [
+          24,
+          3,
+          12,
+          0,
+          18,
+          4,
+          7,
+          0,
+          100,
+          100,
+          100,
+          100
+        ]
+      },
+      {
+        "time": "22:56:33",
+        "utilization": [
+          13,
+          0,
+          5,
+          0,
+          10,
+          2,
+          5,
+          0,
+          100,
+          100,
+          100,
+          100
+        ]
+      },
+      {
+        "time": "22:56:34",
+        "utilization": [
+          15,
+          1,
+          9,
+          1,
+          7,
+          3,
+          7,
+          0,
+          100,
+          100,
+          100,
+          100
+        ]
+      },
+      {
+        "time": "22:56:35",
+        "utilization": [
+          20,
+          0,
+          15,
+          0,
+          15,
+          1,
+          7,
+          0,
+          100,
+          100,
+          100,
+          100
+        ]
+      }
+    ]
+  }
+}

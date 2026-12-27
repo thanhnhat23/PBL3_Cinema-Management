@@ -190,16 +190,16 @@
       "confirmation": "Xác nhận"
     },
     "selection": {
-      "select_cinema": "Chọn rạp",
+      "select_cinema": "Chọn vị trí",
       "select_movie": "Chọn phim",
       "select_showtime": "Chọn suất chiếu",
       "not_selected_movie": "Chưa chọn phim",
-      "not_selected_cinema": "Chưa chọn rạp",
+      "not_selected_cinema": "Chưa chọn vị trí",
       "room": "Phòng",
       "cinema": "Rạp",
       "showtime": "Suất chiếu",
       "selected_movie": "PHIM ĐÃ CHỌN",
-      "selected_cinema": "RẠP ĐÃ CHỌN",
+      "selected_cinema": "VỊ TRÍ ĐÃ CHỌN",
       "selected_showtime": "SUẤT CHIẾU ĐÃ CHỌN"
     },
     "sidebar": {
@@ -704,7 +704,54 @@
     },
     "statistics_tab": {
       "title": "Thống kê Doanh thu",
-      "desc": "Phân tích dữ liệu bán vé, doanh thu từ dịch vụ ăn uống và theo dõi tăng trưởng tài chính của cụm rạp."
+      "desc": "Phân tích dữ liệu bán vé, doanh thu từ dịch vụ ăn uống và theo dõi tăng trưởng tài chính của cụm rạp.",
+      "refresh": "Làm mới",
+      "ranges": {
+        "all": "Tất cả",
+        "7d": "7 ngày",
+        "30d": "30 ngày",
+        "year": "Năm nay"
+      },
+      "kpi": {
+        "total_revenue": "Tổng doanh thu",
+        "total_revenue_sub": "Từ các đơn đã thanh toán",
+        "paid_orders": "Đơn hoàn tất",
+        "conversion_rate": "Tỷ lệ thanh toán",
+        "tickets_sold": "Vé đã bán",
+        "tickets_sold_sub": "Tổng ghế đã đặt thành công",
+        "avg_order": "Giá trị TB / đơn",
+        "total_discount": "Tổng giảm giá"
+      },
+      "charts": {
+        "revenue_trend": "Biểu đồ doanh thu theo thời gian",
+        "revenue_trend_sub": "Doanh thu thực nhận (VNĐ) theo từng mốc",
+        "order_status": "Tỷ trọng trạng thái đơn hàng",
+        "order_status_sub": "Phân bổ đơn thanh toán, chờ xử lý và đã hủy",
+        "payment_methods": "Phương thức thanh toán",
+        "revenue_label": "Doanh thu",
+        "orders_label": "đơn",
+        "no_data": "Chưa có dữ liệu doanh thu trong khoảng thời gian này."
+      },
+      "tables": {
+        "top_movies": "Top phim doanh thu cao nhất",
+        "top_cinemas": "Doanh thu theo rạp chiếu",
+        "recent_transactions": "Giao dịch gần đây",
+        "movie": "Phim",
+        "cinema": "Rạp chiếu",
+        "tickets": "Vé",
+        "revenue": "Doanh thu",
+        "customer": "Khách hàng",
+        "payment": "Thanh toán",
+        "status": "Trạng thái",
+        "date": "Thời gian",
+        "unknown": "Chưa xác định"
+      },
+      "status": {
+        "paid": "Đã thanh toán",
+        "pending": "Chờ thanh toán",
+        "cancelled": "Đã hủy",
+        "failed": "Thất bại"
+      }
     },
     "data_table": {
       "add_new": "Thêm mới",
@@ -1171,6 +1218,23 @@
   "sync_tab": {
     "title": "Đồng bộ Dữ liệu",
     "desc": "Quản lý luồng dữ liệu từ TMDB về hệ thống nội bộ.",
+    "console": {
+      "title": "Bảng điều khiển Sync",
+      "all_tabs": "Tất cả tác vụ",
+      "active_logged": "Đang chạy & có log",
+      "copy": "Sao chép",
+      "copied": "Đã chép",
+      "clear": "Xóa log",
+      "stop": "Dừng",
+      "stop_all": "Dừng tất cả",
+      "running": "đang chạy",
+      "logs": "log",
+      "empty_title": "Chưa có log cho",
+      "empty_hint": "Nhấn Bắt đầu trên bất kỳ thẻ đồng bộ nào — các tác vụ chạy độc lập và tự lưu log tại đây.",
+      "done": "Hoàn tất",
+      "error": "Lỗi",
+      "stopped": "Đã dừng"
+    },
     "tasks": {
       "upcoming": {
         "name": "Phim sắp chiếu",
@@ -1612,6 +1676,7 @@
       "auth_required": "Cần đăng nhập",
       "auth_required_desc": "Vui lòng đăng nhập để thực hiện đặt vé.",
       "create_error": "Lỗi đặt vé",
+      "seat_conflict": "Một hoặc nhiều ghế đã có người đặt. Vui lòng chọn lại ghế.",
       "create_error_desc": "Đã xảy ra lỗi khi tạo đơn hàng. Vui lòng thử lại."
     }
   }

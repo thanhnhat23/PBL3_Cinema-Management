@@ -1,6 +1,7 @@
 using CinemaAPI.data;
 using CinemaAPI.Models;
 using CinemaAPI.Models.DTOs;
+using CinemaAPI.Models.DTOs.Response;
 using CinemaAPI.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using MongoDB.Driver;
@@ -23,6 +24,28 @@ namespace CinemaAPI.Services.Implementations
                 .Find(_ => true)
                 .SortByDescending(r => r.createAt)
                 .ToListAsync();
+
+        public async Task<PagedResult<Review>> GetPagedReviewsAsync(int page, int pageSize)
+        {
+            page = Math.Max(1, page);
+            pageSize = Math.Clamp(pageSize, 1, 100);
+
+            var totalCount = (int)await _mongoDbContext.Reviews.CountDocumentsAsync(_ => true);
+            var items = await _mongoDbContext.Reviews
+                .Find(_ => true)
+                .SortByDescending(r => r.createAt)
+                .Skip((page - 1) * pageSize)
+                .Limit(pageSize)
+                .ToListAsync();
+
+            return new PagedResult<Review>
+            {
+                Items = items,
+                TotalCount = totalCount,
+                Page = page,
+                PageSize = pageSize
+            };
+        }
 
         public async Task<Review?> GetReviewById(string review_id) =>
             await _mongoDbContext.Reviews

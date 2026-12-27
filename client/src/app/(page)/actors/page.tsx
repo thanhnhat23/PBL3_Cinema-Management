@@ -1,7 +1,9 @@
 'use client'
 
-import { useActorStore } from "@/stores/useActorStore";
-import { useEffect, useState, useMemo } from "react";
+import { type Actor } from "@/stores/useActorStore";
+import { _axios } from "@/lib/axios";
+import { normalizePagedResponse } from "@/lib/pagination";
+import { useEffect, useState } from "react";
 import { CardActor } from "@/components/layout/cardActor";
 import { Pagination, Input } from "@heroui/react";
 import CardActorSkeleton from "@/components/skeletons/cardActor";
@@ -10,28 +12,41 @@ import { FiSearch } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 
 export default function ActorsPage() {
-    const { actors, fetchAllActors, isFetchingActors } = useActorStore();
     const { t } = useTranslation();
     const [page, setPage] = useState<number>(1);
     const [searchQuery, setSearchQuery] = useState<string>("");
-    
-    const filteredActors = useMemo(() => {
-        return actors.filter(actor => {
-            const matchesSearch = actor.name.toLowerCase().includes(searchQuery.toLowerCase());
-            return matchesSearch;
-        });
-    }, [actors, searchQuery]);
-
-    const totalPage = Math.ceil(filteredActors.length / 30);
+    const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+    const [pagedActors, setPagedActors] = useState<Actor[]>([]);
+    const [totalPage, setTotalPage] = useState<number>(1);
+    const [isFetchingActors, setIsFetchingActors] = useState<boolean>(true);
 
     useEffect(() => {
-        fetchAllActors();
-    }, [fetchAllActors]);
+        const timer = setTimeout(() => setDebouncedSearch(searchQuery), 250);
+        return () => clearTimeout(timer);
+    }, [searchQuery]);
 
-    const pagedActors = useMemo(() => {
-        const startIndex = (page - 1) * 30;
-        return filteredActors.slice(startIndex, startIndex + 30);
-    }, [filteredActors, page]);
+    useEffect(() => {
+        let cancelled = false;
+        const loadActors = async () => {
+            try {
+                setIsFetchingActors(true);
+                const res = await _axios.get('/v1/actor/get-paged', {
+                    params: { page, pageSize: 20, search: debouncedSearch || undefined },
+                });
+                if (!cancelled && res.data) {
+                    const { items, totalPages } = normalizePagedResponse<Actor>(res.data);
+                    setPagedActors(items);
+                    setTotalPage(totalPages);
+                }
+            } catch (error) {
+                console.error('Error fetching paged actors:', error);
+            } finally {
+                if (!cancelled) setIsFetchingActors(false);
+            }
+        };
+        loadActors();
+        return () => { cancelled = true; };
+    }, [page, debouncedSearch]);
 
     return (
         <div className="min-h-screen bg-background pb-20">
@@ -46,7 +61,7 @@ export default function ActorsPage() {
                                 {t('actors.star_spotlight')}
                             </div>
                             <h1 className="text-5xl md:text-7xl font-black tracking-tighter text-zinc-900 dark:text-white uppercase drop-shadow-2xl">
-                                {t('actors.hero_title')} <span className="text-transparent bg-clip-text bg-linear-to-r from-fuchsia-400 to-purple-600">{t('actors.hero_subtitle')}</span>
+                                {t('actors.hero_title')} <span className="text-transparent bg-clip-text text-primary">{t('actors.hero_subtitle')}</span>
                             </h1>
                             <p className="text-zinc-500 font-medium max-w-2xl text-sm md:text-base leading-relaxed">
                                 {t('actors.hero_desc')}
@@ -75,16 +90,14 @@ export default function ActorsPage() {
             <div className="max-w-7xl mx-auto px-4 md:px-8">
                 {isFetchingActors ? (
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6 md:gap-8">
-                        {Array.from({ length: 30 }).map((_, index) => (
+                        {Array.from({ length: 20 }).map((_, index) => (
                             <CardActorSkeleton key={index} />
                         ))}
                     </div>
                 ) : (
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6 md:gap-8">
-                        {pagedActors.map((actor, index) => (
-                            <BlurFade key={actor.actor_id} delay={index * 0.02} inView>
-                                <CardActor actor={actor} index={actor.actor_id} />
-                            </BlurFade>
+                        {pagedActors.map((actor, idx) => (
+                            <CardActor key={actor.actor_id} actor={actor} index={idx} />
                         ))}
                     </div>
                 )}

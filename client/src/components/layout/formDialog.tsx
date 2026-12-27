@@ -12,7 +12,7 @@ import { useChangePasswordForm } from "@/hooks/useChangePasswordForm";
 import { useChangeBirthdateForm } from "@/hooks/useChangeBirthdateForm";
 import { useChangeAvatarForm } from "@/hooks/useChangeAvatarForm";
 import { useDialogStore } from "@/stores/useDialogStore";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { FormChangeEmail } from "./DialogForms/formChangeEmail";
 import { FormChangePassword } from "./DialogForms/formChangePassword";

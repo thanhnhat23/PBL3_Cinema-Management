@@ -1,0 +1,80 @@
+# Deploy the API, MySQL and Redis on one Docker host. The frontend runs on Vercel.
+# Route api.milkywayyy.me to http://api:8080 in a remotely managed Cloudflare Tunnel.
+name: cinema-deploy
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: cinema
+      MYSQL_USER: cinema
+      MYSQL_PASSWORD: ${CINEMA_MYSQL_PASSWORD:?Set CINEMA_MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${CINEMA_MYSQL_ROOT_PASSWORD:?Set CINEMA_MYSQL_ROOT_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks: [data]
+    healthcheck:
+      test: [CMD-SHELL, 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql --protocol=TCP --user="$$MYSQL_USER" --database="$$MYSQL_DATABASE" --execute="SELECT 1"']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: [redis-server, --appendonly, 'yes']
+    volumes:
+      - redis-data:/data
+    networks: [data]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
+  api:
+    build: ./server/CinemaAPI
+    restart: unless-stopped
+    # Keep this service at one replica because the API starts its own background workers.
+    env_file: ${CINEMA_API_ENV_FILE:?Set path to a private API environment file}
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      Database__AutoMigrate: 'true'
+      ConnectionStrings__CinemaDatabase: Server=mysql;Database=cinema;User ID=cinema;Password=${CINEMA_MYSQL_PASSWORD:?Set CINEMA_MYSQL_PASSWORD}
+      Redis__ConnectionString: redis:6379
+    networks: [edge, data]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, curl, --fail, --silent, http://localhost:8080/api/ping]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    logging:
+      options:
+        max-size: 10m
+        max-file: '3'
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: [tunnel, --no-autoupdate, run]
+    environment:
+      TUNNEL_TOKEN: ${CINEMA_TUNNEL_TOKEN:?Set CINEMA_TUNNEL_TOKEN}
+    networks: [edge]
+
+networks:
+  edge:
+  data:
+    internal: true
+
+volumes:
+  mysql-data:
+  redis-data:

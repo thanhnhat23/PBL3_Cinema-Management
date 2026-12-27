@@ -161,7 +161,7 @@ export default function LayoutMovie() {
             case "title":
                 return (
                     <div className="flex items-center gap-3">
-                        <div className="shrink-0 w-10 h-10 relative rounded-md overflow-hidden border border-zinc-100 dark:border-white/5 shadow-sm">
+                        <div className="shrink-0 w-10 h-10 relative rounded-sm overflow-hidden border border-zinc-100 dark:border-white/5 shadow-sm">
                             <Image
                                 src={getPosterSrc(movie.poster_path)}
                                 alt={movie.title}
@@ -367,7 +367,7 @@ export default function LayoutMovie() {
                 </DrawerContent>
             </Drawer>
 
-            <Drawer isOpen={isEditOpen} onOpenChange={onEditOpenChange} classNames={{ base: "bg-sidebar" }}>
+            <Drawer isOpen={isEditOpen} onOpenChange={onEditOpenChange} isDismissable={false} classNames={{ base: "bg-sidebar" }}>
                 <DrawerContent>
                     {() => (
                         <>

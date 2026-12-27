@@ -90,7 +90,7 @@ export default function ApplyPage() {
 
                     {/* Form Side */}
                     <form onSubmit={handleSubmit} className="lg:col-span-2 bg-white dark:bg-zinc-900/50 backdrop-blur-xl border border-zinc-200 dark:border-white/10 p-8 md:p-12 rounded-sm shadow-2xl space-y-8 relative overflow-hidden">
-                        <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-amber-500 to-orange-600" />
+                        <div className="absolute top-0 left-0 w-full h-1.5 bg-primary" />
                         
                         <div className="grid md:grid-cols-2 gap-6">
                             <Input
@@ -196,7 +196,7 @@ export default function ApplyPage() {
 
                          <Button 
                              type="submit"
-                             className="w-full h-16 bg-gradient-to-r from-amber-500 to-orange-600 text-white font-black uppercase tracking-widest text-xs shadow-[0_10px_30px_rgba(245,158,11,0.3)] hover:shadow-[0_15px_40px_rgba(245,158,11,0.4)] transition-all rounded-sm"
+                             className="w-full h-16 bg-primary text-white font-black uppercase tracking-widest text-xs shadow-[0_10px_30px_rgba(245,158,11,0.3)] hover:shadow-[0_15px_40px_rgba(245,158,11,0.4)] transition-all rounded-sm"
                              endContent={<Send size={18} />}
                          >
                              {t('recruitment.apply.form.submit_button')}

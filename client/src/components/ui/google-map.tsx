@@ -95,7 +95,7 @@ export function GoogleMapView({
             href={directionsHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex rounded-md border px-3 py-2 text-sm font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            className="inline-flex rounded-sm border px-3 py-2 text-sm font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800"
           >
             Open in Google Maps
           </a>

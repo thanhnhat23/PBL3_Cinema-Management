@@ -37,14 +37,14 @@ export default function ActorDetailPage() {
     const profileSrc = imageError
         ? "/h.png"
         : selectedActor?.profile_path
-        ? `https://image.tmdb.org/t/p/original${selectedActor.profile_path}`
+        ? `https://image.tmdb.org/t/p/w500${selectedActor.profile_path}`
         : "/h.png";
 
     if (isFetchingActorDetails || !selectedActor) {
         return <DetailPageSkeleton />;
     }
 
-    const backdropSrc = selectedActor?.profile_path ? `https://image.tmdb.org/t/p/original${selectedActor.profile_path}` : "https://i.pinimg.com/originals/f8/13/28/f8132830a83552794411ece15fa15390.gif";
+    const backdropSrc = selectedActor?.profile_path ? `https://image.tmdb.org/t/p/w780${selectedActor.profile_path}` : "https://i.pinimg.com/originals/f8/13/28/f8132830a83552794411ece15fa15390.gif";
 
     return (
         <div className="min-h-screen bg-background pb-20">

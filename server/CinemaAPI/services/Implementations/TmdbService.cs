@@ -20,19 +20,27 @@ public class TmdbService : ITmdbService
     private readonly MongoDbContext _mongoDbContext;
     private readonly TmdbConfig _config;
     private readonly ILogger<TmdbService> _logger;
+    private readonly SyncLogTracker? _syncLogTracker;
 
     public TmdbService(
         HttpClient httpClient,
         AppDbContext sqlContext,
         MongoDbContext mongoContext,
         IOptions<TmdbConfig> config,
-        ILogger<TmdbService> logger)
+        ILogger<TmdbService> logger,
+        SyncLogTracker? syncLogTracker = null)
     {
         _httpClient = httpClient;
         _dbContext = sqlContext;
         _mongoDbContext = mongoContext;
         _config = config.Value;
         _logger = logger;
+        _syncLogTracker = syncLogTracker;
+    }
+
+    private void LogSync(string taskKey, string level, string message)
+    {
+        _syncLogTracker?.Append(taskKey, level, message);
     }
 
     public class NullableDateTimeConverter : JsonConverter<DateTime?>
@@ -86,7 +94,7 @@ public class TmdbService : ITmdbService
         }
     }
 
-    public async Task SyncMovieAsync(string endpointType)
+    public async Task SyncMovieAsync(string endpointType, CancellationToken ct = default)
     {
         if (_config == null || _config.ConfigEndpoints == null)
             throw new Exception("TmdbConfig is missing in appsettings.json");
@@ -99,18 +107,27 @@ public class TmdbService : ITmdbService
         else if (endpointType == "popular") endpoint = _config.ConfigEndpoints.Popular;
         else throw new ArgumentException("Invalid endpointType specified.");
 
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        int totalAdded = 0, totalExisting = 0, totalFiltered = 0, totalErrors = 0;
+
+        LogSync(endpointType, "info", $"Initialized '{endpointType}' movie sync (max {MaxSyncPages} TMDB pages, lang=vi-VN).");
+
         for (int page = 1; page <= MaxSyncPages; page++)
         {
+            ct.ThrowIfCancellationRequested();
+            LogSync(endpointType, "info", $"[Page {page}/{MaxSyncPages}] Fetching TMDB endpoint '{endpoint}'...");
+
             var options = new JsonSerializerOptions
             {
                 PropertyNameCaseInsensitive = true,
                 Converters = { new NullableDateTimeConverter() }
             };
             var url = $"{endpoint}?api_key={api_key}&language=vi-VN&page={page}";
-            var response = await _httpClient.GetFromJsonAsync<MovieResponse>(url, options);
+            var response = await _httpClient.GetFromJsonAsync<MovieResponse>(url, options, ct);
 
             if (response?.Results != null)
             {
+                int pageAdded = 0, pageExisting = 0, pageFiltered = 0;
                 try
                 {
                     var incomingTmdbIds = response.Results
@@ -121,30 +138,66 @@ public class TmdbService : ITmdbService
                         .AsNoTracking()
                         .Where(movie => movie.tmdb_id != null && incomingTmdbIds.Contains(movie.tmdb_id))
                         .Select(movie => movie.tmdb_id!)
-                        .ToHashSetAsync();
+                        .ToHashSetAsync(ct);
 
                     foreach (var item in response.Results)
                     {
+                        ct.ThrowIfCancellationRequested();
+
                         if (!IsValidMovieItem(item))
                         {
+                            pageFiltered++;
+                            totalFiltered++;
                             continue;
                         }
 
                         var tmdbId = item.Id.ToString();
                         if (!existingTmdbIds.Contains(tmdbId))
                         {
+                            var rel = item.release_date?.ToString("yyyy-MM-dd") ?? "N/A";
+                            LogSync(endpointType, "info", $"  -> Adding \"{item.title}\" (TMDB #{tmdbId}, release {rel}) + actors & genres...");
                             await ProcessNewMovie(item);
                             existingTmdbIds.Add(tmdbId);
+                            pageAdded++;
+                            totalAdded++;
+                            LogSync(endpointType, "success", $"  + Saved \"{item.title}\" (TMDB #{tmdbId})");
+                        }
+                        else
+                        {
+                            pageExisting++;
+                            totalExisting++;
                         }
                     }
+
+                    LogSync(
+                        endpointType,
+                        pageAdded > 0 ? "success" : "info",
+                        $"[Page {page}/{MaxSyncPages}] Done: +{pageAdded} added, {pageExisting} existing, {pageFiltered} filtered out (of {response.Results.Count})."
+                    );
+                }
+                catch (OperationCanceledException)
+                {
+                    throw;
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"Error processing page {page}: {ex.Message}");
+                    totalErrors++;
+                    LogSync(endpointType, "error", $"[Page {page}/{MaxSyncPages}] Error: {ex.Message}");
                     _logger.LogError(ex, "Error syncing movies");
                 }
             }
+            else
+            {
+                LogSync(endpointType, "warn", $"[Page {page}/{MaxSyncPages}] Empty response from TMDB.");
+            }
         }
+
+        sw.Stop();
+        LogSync(
+            endpointType,
+            "success",
+            $"Summary '{endpointType}' ({sw.Elapsed.TotalSeconds:F1}s): +{totalAdded} added, {totalExisting} already in DB, {totalFiltered} filtered, {totalErrors} errors."
+        );
     }
 
     private async Task ProcessNewMovie(MovieItem item)
@@ -196,66 +249,111 @@ public class TmdbService : ITmdbService
         await SyncGenresAsync(newMovie.movie_id, item.genre_ids);
     }
 
-    public async Task SyncReviewsAsync()
+    public async Task SyncReviewsAsync(CancellationToken ct = default)
     {
         if (_config == null || _config.ConfigEndpoints == null)
             throw new Exception("TmdbConfig is missing in appsettings.json");
 
+        var sw = System.Diagnostics.Stopwatch.StartNew();
         var api_key = _config.ApiKey;
-        var movies = await _dbContext.Movies.AsNoTracking().ToListAsync();
+        var movies = await _dbContext.Movies.AsNoTracking().ToListAsync(ct);
 
         string endpoint = _config.ConfigEndpoints.MovieReviews;
         var insertedCount = 0;
+        var skippedDuplicates = 0;
+        var errorCount = 0;
 
-        foreach (var movie in movies)
+        LogSync("review", "info", $"Loaded {movies.Count} movies from SQL DB. Starting TMDB review scan...");
+
+        for (int i = 0; i < movies.Count; i++)
         {
-            var movieReviewsEndpoint = endpoint.Replace("{movie_id}", movie.tmdb_id ?? string.Empty);
-            var url = $"{movieReviewsEndpoint}?api_key={api_key}&language=vi-VN&page=1";
-            var response = await _httpClient.GetFromJsonAsync<ReviewResponse>(url);
+            ct.ThrowIfCancellationRequested();
+            var movie = movies[i];
+            var idx = i + 1;
 
-            // TMDB may not have localized reviews for vi-VN. Fallback to en-US.
-            if (response?.Results == null || response.Results.Count == 0)
+            try
             {
-                var fallbackUrl = $"{movieReviewsEndpoint}?api_key={api_key}&language=en-US&page=1";
-                response = await _httpClient.GetFromJsonAsync<ReviewResponse>(fallbackUrl);
-            }
+                var movieReviewsEndpoint = endpoint.Replace("{movie_id}", movie.tmdb_id ?? string.Empty);
+                var url = $"{movieReviewsEndpoint}?api_key={api_key}&language=vi-VN&page=1";
+                var langUsed = "vi-VN";
+                var response = await _httpClient.GetFromJsonAsync<ReviewResponse>(url, ct);
 
-            if (response?.Results != null)
-            {
-                foreach (var review in response.Results)
+                // TMDB may not have localized reviews for vi-VN. Fallback to en-US.
+                if (response?.Results == null || response.Results.Count == 0)
                 {
-                    var normalizedUsername = review.author_details?.username ?? review.author;
+                    langUsed = "en-US";
+                    var fallbackUrl = $"{movieReviewsEndpoint}?api_key={api_key}&language=en-US&page=1";
+                    response = await _httpClient.GetFromJsonAsync<ReviewResponse>(fallbackUrl, ct);
+                }
 
-                    var existingReview = await _mongoDbContext.Reviews
-                        .Find(r => r.movie_id == movie.movie_id
-                                   && r.username == normalizedUsername
-                                   && r.comment == review.content)
-                        .AnyAsync();
-
-                    if (!existingReview)
+                var movieInserted = 0;
+                if (response?.Results != null)
+                {
+                    foreach (var review in response.Results)
                     {
-                        await _mongoDbContext.Reviews.InsertOneAsync(new Review
-                        {
-                            movie_id = movie.movie_id,
-                            user_id = null,
-                            username = normalizedUsername,
-                            profile_slug = "tmdb-user",
-                            avatar_provider = "tmdb",
-                            avatar_path = review.author_details?.avatar_path,
-                            comment = review.content,
-                            rating = review.author_details?.rating ?? 0,
-                            isApproved = true,
-                            spoilerFlag = false,
-                            createAt = review.created_at,
-                            updatedAt = review.updated_at
-                        });
+                        var normalizedUsername = review.author_details?.username ?? review.author;
 
-                        insertedCount++;
+                        var existingReview = await _mongoDbContext.Reviews
+                            .Find(r => r.movie_id == movie.movie_id
+                                       && r.username == normalizedUsername
+                                       && r.comment == review.content)
+                            .AnyAsync(ct);
+
+                        if (!existingReview)
+                        {
+                            await _mongoDbContext.Reviews.InsertOneAsync(new Review
+                            {
+                                movie_id = movie.movie_id,
+                                user_id = null,
+                                username = normalizedUsername,
+                                profile_slug = "tmdb-user",
+                                avatar_provider = "tmdb",
+                                avatar_path = review.author_details?.avatar_path,
+                                comment = review.content,
+                                rating = review.author_details?.rating ?? 0,
+                                isApproved = true,
+                                spoilerFlag = false,
+                                createAt = review.created_at,
+                                updatedAt = review.updated_at
+                            }, cancellationToken: ct);
+
+                            insertedCount++;
+                            movieInserted++;
+                        }
+                        else
+                        {
+                            skippedDuplicates++;
+                        }
                     }
                 }
+
+                if (movieInserted > 0)
+                {
+                    LogSync("review", "success", $"[{idx}/{movies.Count}] \"{movie.title}\" (TMDB #{movie.tmdb_id}, {langUsed}) -> +{movieInserted} new review(s)");
+                }
+                else if (idx == 1 || idx % 20 == 0 || idx == movies.Count)
+                {
+                    var pct = movies.Count > 0 ? (idx * 100 / movies.Count) : 100;
+                    LogSync("review", "info", $"Scanned [{idx}/{movies.Count}] ({pct}%) — latest: \"{movie.title}\" | +{insertedCount} new, {skippedDuplicates} duplicates");
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                errorCount++;
+                LogSync("review", "error", $"[{idx}/{movies.Count}] Error on \"{movie.title}\" (TMDB #{movie.tmdb_id}): {ex.Message}");
             }
         }
 
+        sw.Stop();
+        LogSync(
+            "review",
+            "success",
+            $"Review sync summary ({sw.Elapsed.TotalSeconds:F1}s): scanned {movies.Count} movies, +{insertedCount} inserted, {skippedDuplicates} duplicates skipped, {errorCount} errors."
+        );
         _logger.LogInformation("TMDB reviews sync completed. Inserted {InsertedCount} reviews.", insertedCount);
     }
 
@@ -424,39 +522,62 @@ public class TmdbService : ITmdbService
                && item.release_date.Value.Year >= 2025;
     }
 
-    public async Task UpdateMovieStatusesAsync()
+    public async Task UpdateMovieStatusesAsync(CancellationToken ct = default)
     {
+        var sw = System.Diagnostics.Stopwatch.StartNew();
         var now = DateTime.UtcNow;
 
         var moviesToUpdate = await _dbContext.Movies
             .Where(m => m.status != MovieStatus.Ended && m.release_date.HasValue)
-            .ToListAsync();
+            .ToListAsync(ct);
+
+        LogSync("status", "info", $"Scanning {moviesToUpdate.Count} active/upcoming movies against UTC date {now:yyyy-MM-dd}...");
+
+        int changedCount = 0, upcomingCount = 0, releasedCount = 0, endedCount = 0;
 
         foreach (var movie in moviesToUpdate)
         {
+            ct.ThrowIfCancellationRequested();
             if (!movie.release_date.HasValue)
             {
                 continue;
             }
 
+            var oldStatus = movie.status;
             var releaseDate = movie.release_date.Value;
             var endDate = releaseDate.AddMonths(1).AddDays(15);
 
             if (now < releaseDate)
             {
                 movie.status = MovieStatus.Upcoming;
+                upcomingCount++;
             }
             else if (now <= endDate)
             {
                 movie.status = MovieStatus.Released;
+                releasedCount++;
             }
-            else if (now > endDate)
+            else
             {
                 movie.status = MovieStatus.Ended;
+                endedCount++;
+            }
+
+            if (movie.status != oldStatus)
+            {
+                changedCount++;
+                LogSync("status", "success", $"  -> \"{movie.title}\": {oldStatus} -> {movie.status} (release {releaseDate:yyyy-MM-dd})");
             }
         }
 
-        await _dbContext.SaveChangesAsync();
+        await _dbContext.SaveChangesAsync(ct);
         RagCacheKeys.Invalidate("movies");
+        sw.Stop();
+
+        LogSync(
+            "status",
+            "success",
+            $"Status sync summary ({sw.Elapsed.TotalSeconds:F1}s): checked {moviesToUpdate.Count}, changed {changedCount} | Upcoming={upcomingCount}, Released={releasedCount}, Ended={endedCount}."
+        );
     }
 }

@@ -4,21 +4,21 @@
 
 <h1 align="center">
   📽 CINEMA MANAGEMENT SYSTEM (CMS)
-</h1> 
+</h1>
 
 <h3 align="center">✨ A cinema management system with real-time booking and online payment integration</h3>
 
 <p align="center">
-  A full-stack cinema management system that supports real-time seat reservation, secure online payment integration, and efficient theater operations. The platform covers end-to-end management of movies,showtimes, bookings, and customer interactions.
+  A full-stack cinema management system that supports real-time seat reservation, secure online payment integration, and efficient theater operations. The platform covers end-to-end management of movies, showtimes, bookings, and customer interactions.
 </p>
 
 <div align="center">
-  
+
   [![Build Status](https://img.shields.io/badge/PASSING%20-%20green?style=for-the-badge&label=BUILD&color=brightgreen)](https://github.com/thanhnhat23/PBL3_Cinema-Management)
   [![License: MIT](https://img.shields.io/badge/MIT%20-%20yellow?style=for-the-badge&label=License&color=yellow)](https://opensource.org/licenses/MIT)
   [![VNPAY](https://img.shields.io/badge/VNPAY%20-%20blue?style=for-the-badge&label=Payment&color=blue)](https://vnpay.vn)
   [![MOMO](https://img.shields.io/badge/Momo%20-%20blue?style=for-the-badge&label=Payment&color=%23e01f76)](https://www.momo.vn/)
-  
+
 </div>
 
 WEBSITE DEMO: https://milkywayyy.me
@@ -30,53 +30,72 @@ WEBSITE DEMO: https://milkywayyy.me
 - *Modern ticket booking interface with Glassmorphism effects.*
 
 #### 💻 DESKTOP
-<div align="center"> 
+<div align="center">
   <img width="1000" height="500" alt="image" src="https://github.com/user-attachments/assets/571ac648-b4a2-449e-b398-8c131821cc46" />
 </div>
 
 #### 📱 MOBILE
-<div align="center"> 
+<div align="center">
   <img width="400" height="800" alt="image" src="https://github.com/user-attachments/assets/7f006fe9-2ca3-49cc-a5eb-e153bd8eda3b" />
 </div>
 
 ---
 
 ## 🚀 Key Features
-* 🌐 **Multi-Language Support**: Fully localized user interface (English & Vietnamese) integrated client-side using i18next middleware.
+* 🌐 **Multi-Language Support**: Fully localized user interface (English, Vietnamese & Japanese) integrated client-side using i18next middleware.
 
-* 💺 **Real-Time Seat Reservation**:Active lock state (5-min TTL) synchronized across all buyers through WebSockets.
+* 💺 **Real-Time Seat Reservation**: Active lock state (5-min TTL) synchronized across all buyers through WebSockets.
 
 * 💳 **Dual Payment Gateways**: Seamless checkout supporting both VNPAY and MoMo with IPN endpoints.
 
 * 🤖 **AI Chatbot Assistant**: Integrated Google Gemini LLM for intelligent answers, movie lookups, and scheduling recommendations.
 
 * 🎫 **Coupon & Voucher Engine**: Fully-managed discount coupon engine supporting percentage or flat-rate deductions.
-  
+
 * 🍿 **Snack & Retail Inventory**: Dynamic management of snack orders and ingredient/product stocks updated automatically on checkout.
-  
+
 * 📧 **Email Notifications**: Automated, professionally-styled HTML receipts sent to customers upon ticket confirmation via Resend.
-  
+
 * 🔄 **Automated TMDB Sync**: Background worker automatically updates movie metadata, cast members, and trailers from The Movie Database (TMDB).
+
+---
+
+## 📊 Booking performance
+
+**9,000 simulated sessions · 3,900 bookings · 3,540 payment attempts**
+
+Each profile ran three times with 1,000 concurrent clients on one local API instance. The Mixed row uses the latest three unrestricted runs after the seat map update. Confirmation time is the median of three p95 measurements from seat map to approved callback. MoMo and VNPAY used signed test responses.
+
+| Profile | Orders per run | Payment attempts | Confirmed | Confirmation p95 |
+|---|---:|---:|---:|---:|
+| Browsing | 100 | 80 | 60 | 7.54 s |
+| Mixed | 450 | 400 | 360 | 14.00 s |
+| Checkout surge | 750 | 700 | 640 | 8.90 s |
+
+- **Seat contention** — 1,000 clients competed for one seat in each of 20 rounds. Exactly one client won each round.
+- **Payment integrity** — All 25 booking and payment checks passed. In 40 concurrent approval/decline pairs, both responses agreed with the stored result.
+
+[Benchmark details and raw data](server/Bench/WORKLOADS.md) · [Mixed latency and CPU placement](server/Bench/WORKLOADS.md#why-mixed-varied)
 
 ---
 
 ## 🧠 Technical Highlights
 * ⚡ **Scalable WebSockets**: The SignalR real-time messaging layer is configured with a Redis Backplane to support horizontal scaling across multiple application nodes under heavy concurrency load.
-  
+
 * 🔄 **Atomic Resilient Seat Locking**: Uses Redis transaction routines and Lua script evaluations to atomically clear locks on socket disconnects (OnDisconnectedAsync), but prevents lock removals if seats have been verified as Pending payment in MySQL.
-  
+
 * 🗄️ **Polyglot Persistence (Multi-DB Architecture)**:
-  
+
   * **MySQL (ACID relational database)**: Preserves transactional ticket orders, invoices, and user states.
-    
+
   * **MongoDB (Document database)**: Handles chatbot logs and movie reviews.
-    
+
   * **Redis (In-memory storage)**: Manages distributed locks, token caching, and prompt context indexes.
-    
+
 * 🏗️ **Modular Clean Architecture**: Standard separation of concerns (Controllers, Services, Data models, Infrastructure) ensuring payment gateway providers or background workers can be replaced or updated modularly.
-  
+
 * 🐳 **Cloud-Ready DevOps Pipeline**: Multi-stage Docker builds orchestrate the frontend, backend, database servers, and caches. Deployment scripts (docker.sh and docker.ps1) handle setup and boot dependencies automatically.
-  
+
 ---
 
 ## 🛠 Tech Stack
@@ -108,7 +127,7 @@ graph TD
     NextJS --> API[Backend API - ASP.NET Core]
     API --> MySQL[(MySQL - Main Data)]
     API --> Mongo[(MongoDB - Chat & Reviews)]
-    API --> Redis[(Redis - Caching)]
+    API --> Redis[(Redis - Seat locks & cache)]
     API --> VNPAY[VNPAY Gateway] & MOMO[MOMO Gateway]
     API --> Gemini[Google Gemini AI]
 ```
@@ -122,7 +141,7 @@ graph TD
 git clone https://github.com/thanhnhat23/PBL3_Cinema-Management.git
 ```
 
-### 2. Cấu hình Environment
+### 2. Configure the environment
 Create a file named `appsettings.json` in the `server/CinemaAPI` directory and fill in the following information:
 *   ConnectionStrings (MySQL & MongoDB)
 *   VNPAY Config (TmnCode, HashSecret)

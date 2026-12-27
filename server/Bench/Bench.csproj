@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../CinemaAPI/CinemaAPI.csproj" />
+    <Compile Include="../CinemaAPI.Tests/TestInfrastructure/TestSeedData.cs" Link="TestSeedData.cs" />
+  </ItemGroup>
+</Project>

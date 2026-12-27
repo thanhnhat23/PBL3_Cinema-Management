@@ -284,7 +284,7 @@ export default function LayoutRooms() {
 
                                         <div className="grid grid-cols-1 gap-4">
                                             <div className="flex items-center gap-4 p-4 rounded-xl border-1 border-zinc-100 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50">
-                                                <div className="p-2 bg-white dark:bg-zinc-800 rounded-md shadow-sm">
+                                                <div className="p-2 bg-white dark:bg-zinc-800 rounded-sm shadow-sm">
                                                     <Users className="text-zinc-500" size={18} />
                                                 </div>
                                                 <div className="flex flex-col">
@@ -336,7 +336,7 @@ export default function LayoutRooms() {
                                                             <div 
                                                                 key={i} 
                                                                 title={`Seat ${String.fromCharCode(64 + rowIndex)}${colIndex}`}
-                                                                className={`aspect-square rounded-md transition-all duration-200 ${
+                                                                className={`aspect-square rounded-sm transition-all duration-200 ${
                                                                     isCouple 
                                                                     ? "bg-rose-100 dark:bg-rose-900/40 border-rose-200 dark:border-rose-800" 
                                                                     : "bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700"
@@ -379,7 +379,7 @@ export default function LayoutRooms() {
             </Drawer>
 
             {/* Edit/Add Drawer */}
-            <Drawer isOpen={isEditOpen} onOpenChange={onEditOpenChange} classNames={{ base: "bg-sidebar" }}>
+            <Drawer isOpen={isEditOpen} onOpenChange={onEditOpenChange} isDismissable={false} classNames={{ base: "bg-sidebar" }}>
                 <DrawerContent>
                     {() => (
                         <>

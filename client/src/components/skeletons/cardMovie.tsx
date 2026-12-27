@@ -26,16 +26,16 @@ export default function CardMovieSkeleton() {
 
                     <div className="flex flex-col gap-2">
                         <Skeleton className="rounded-lg">
-                            <div className="px-18 py-1 rounded-md bg-default-300" />
+                            <div className="px-18 py-1 rounded-sm bg-default-300" />
                         </Skeleton>
 
                         <Skeleton className="rounded-lg">
-                            <div className="px-18 py-1 rounded-md bg-default-300" />
+                            <div className="px-18 py-1 rounded-sm bg-default-300" />
                         </Skeleton>
                     </div>
 
                     <Skeleton className="rounded-lg">
-                        <div className="px-6 py-4 flex items-center justify-center rounded-md bg-default-300" />
+                        <div className="px-6 py-4 flex items-center justify-center rounded-sm bg-default-300" />
                     </Skeleton>
                 </CardFooter>
             </Card>

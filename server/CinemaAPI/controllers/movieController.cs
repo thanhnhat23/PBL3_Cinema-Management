@@ -31,6 +31,25 @@ namespace CinemaAPI.Controllers
             }
         }
 
+        [HttpGet("get-paged")]
+        public async Task<IActionResult> GetPagedMovies(
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 16,
+            [FromQuery] int? genreId = null,
+            [FromQuery] string? search = null,
+            [FromQuery] double? minRating = null)
+        {
+            try
+            {
+                var result = await _movieService.GetPagedMoviesAsync(page, pageSize, genreId, search, minRating);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"An error occurred in movieController.GetPagedMovies: {ex.Message}");
+            }
+        }
+
         [HttpGet("get/{movieId}")]
         public async Task<IActionResult> GetMovieById(int movieId)
         {

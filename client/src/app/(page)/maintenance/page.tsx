@@ -12,9 +12,6 @@ export default function MaintenancePage() {
   const [dbStatus, setDbStatus] = useState<'ACTIVE' | 'FAILED' | 'CHECKING'>('CHECKING');
 
   useEffect(() => {
-    let checkInterval: NodeJS.Timeout;
-    let progressInterval: NodeJS.Timeout;
-
     const checkHealth = async () => {
       try {
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || 
@@ -35,16 +32,15 @@ export default function MaintenancePage() {
           setApiStatus('UNREACHABLE');
           setDbStatus('FAILED');
         }
-      } catch (error) {
+      } catch {
         setApiStatus('UNREACHABLE');
         setDbStatus('FAILED');
       }
     };
 
     checkHealth();
-    checkInterval = setInterval(checkHealth, 30000);
-    
-    progressInterval = setInterval(() => {
+    const checkInterval = setInterval(checkHealth, 30000);
+    const progressInterval = setInterval(() => {
       setProgress((prev) => (prev >= 100 ? 0 : prev + 1));
     }, 300);
 
@@ -80,14 +76,14 @@ export default function MaintenancePage() {
             <div className="absolute -inset-4 bg-linear-to-tr from-amber-500/20 to-orange-600/20 rounded-sm blur-2xl group-hover:opacity-100 transition duration-1000 opacity-70" />
             
             <div className="relative bg-white dark:bg-zinc-900/50 backdrop-blur-3xl p-3 rounded-sm border border-zinc-200 dark:border-white/10 shadow-2xl transition-transform duration-500 hover:scale-[1.01]">
-              <div className="relative overflow-hidden rounded-xs">
+              <div className="relative overflow-hidden rounded-xs w-[320px] h-[320px] md:w-[420px] md:h-[420px] flex items-center justify-center bg-zinc-950">
                 <Image
-                  src="https://i.pinimg.com/originals/5f/e2/76/5fe2766bc465290b7b95856832cef409.gif"
-                  width={550}
-                  height={550}
-                  alt="System Suspended Animation"
-                  className="rounded-sm mix-blend-normal dark:mix-blend-lighten transition-all duration-700"
-                  unoptimized
+                  src="/logo.png"
+                  width={220}
+                  height={220}
+                  priority
+                  alt="System Maintenance"
+                  className="rounded-sm object-contain drop-shadow-[0_0_30px_rgba(245,158,11,0.45)] animate-pulse"
                 />
                 <div className="absolute inset-0 bg-linear-to-t from-zinc-950/40 via-transparent to-transparent pointer-events-none" />
               </div>

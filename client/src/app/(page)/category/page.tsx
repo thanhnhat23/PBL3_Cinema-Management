@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import { _axios } from "@/lib/axios";
+import { normalizePagedResponse } from "@/lib/pagination";
+import { type Movie } from "@/stores/useMovieStore";
 import {
   Select,
   SelectContent,
@@ -14,7 +17,6 @@ import { Pagination, Input } from "@heroui/react";
 import { CardMovie } from "@/components/layout/cardMovie";
 import CardMovieSkeleton from "@/components/skeletons/cardMovie";
 import { BlurFade } from "@/components/ui/effects/blur-fade";
-import { useMovieStore } from "@/stores/useMovieStore";
 import { useGenreStore } from "@/stores/useGenreStore";
 import { FiSearch } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
@@ -24,17 +26,13 @@ export default function CategoryPage() {
     const [selectedTab, setSelectedTab] = useState<string>("all");
     const [page, setPage] = useState<number>(1);
     const [searchQuery, setSearchQuery] = useState<string>("");
+    const [debouncedSearch, setDebouncedSearch] = useState<string>("");
     const [minRating, setMinRating] = useState<string>("0");
+    const [pagedMovies, setPagedMovies] = useState<Movie[]>([]);
+    const [totalPages, setTotalPages] = useState<number>(1);
+    const [isFetchingPaged, setIsFetchingPaged] = useState<boolean>(true);
     const pageSize = 16;
 
-    const {
-        movies,
-        moviesByGenre,
-        isFetchingMovies,
-        isFetchingMoviesByGenre,
-        fetchAllMovies,
-        fetchMoviesByGenre,
-    } = useMovieStore();
     const { genres, isFetchingGenres, fetchAllGenres } = useGenreStore();
 
     useEffect(() => {
@@ -42,34 +40,40 @@ export default function CategoryPage() {
     }, [fetchAllGenres]);
 
     useEffect(() => {
-        if (selectedTab === "all") {
-            fetchAllMovies();
-            return;
-        }
+        const timer = setTimeout(() => setDebouncedSearch(searchQuery), 250);
+        return () => clearTimeout(timer);
+    }, [searchQuery]);
 
-        fetchMoviesByGenre(Number(selectedTab), 1000);
-    }, [selectedTab, fetchAllMovies, fetchMoviesByGenre]);
+    useEffect(() => {
+        let cancelled = false;
+        const loadMovies = async () => {
+            try {
+                setIsFetchingPaged(true);
+                const res = await _axios.get('/v1/movie/get-paged', {
+                    params: {
+                        page,
+                        pageSize,
+                        genreId: selectedTab === "all" ? undefined : Number(selectedTab),
+                        search: debouncedSearch || undefined,
+                        minRating: Number(minRating) > 0 ? Number(minRating) : undefined,
+                    },
+                });
+                if (!cancelled && res.data) {
+                    const { items, totalPages } = normalizePagedResponse<Movie>(res.data);
+                    setPagedMovies(items);
+                    setTotalPages(totalPages);
+                }
+            } catch (error) {
+                console.error("Error fetching paged movies:", error);
+            } finally {
+                if (!cancelled) setIsFetchingPaged(false);
+            }
+        };
+        loadMovies();
+        return () => { cancelled = true; };
+    }, [page, selectedTab, debouncedSearch, minRating]);
 
-    const filteredMovies = useMemo(() => {
-        const baseList = selectedTab === "all" ? movies : moviesByGenre;
-        
-        return baseList.filter(movie => {
-            const matchesSearch = movie.title.toLowerCase().includes(searchQuery.toLowerCase());
-            const matchesRating = Number(movie.vote_average) >= Number(minRating);
-            return matchesSearch && matchesRating;
-        });
-    }, [movies, moviesByGenre, selectedTab, searchQuery, minRating]);
-
-    const totalPages = Math.max(1, Math.ceil(filteredMovies.length / pageSize));
-
-    const pagedMovies = useMemo(() => {
-        const start = (page - 1) * pageSize;
-        return filteredMovies.slice(start, start + pageSize);
-    }, [filteredMovies, page]);
-
-    const isLoading =
-        isFetchingGenres ||
-        (selectedTab === "all" ? isFetchingMovies : isFetchingMoviesByGenre);
+    const isLoading = isFetchingGenres || isFetchingPaged;
 
     const genreMapping: Record<string, string> = {
         "Phim Hành Động": "action",
@@ -111,7 +115,7 @@ export default function CategoryPage() {
                                 {t('category.genre_discovery')}
                             </div>
                             <h1 className="text-5xl md:text-6xl font-black tracking-tighter text-zinc-900 dark:text-white uppercase drop-shadow-2xl">
-                                {t('category.hero_title')} <span className="text-transparent bg-clip-text bg-linear-to-r from-orange-400 to-amber-600">{t('category.hero_subtitle')}</span>
+                                {t('category.hero_title')} <span className="text-transparent bg-clip-text bg-primary">{t('category.hero_subtitle')}</span>
                             </h1>
                             <p className="text-zinc-500 font-medium max-w-xl text-sm md:text-base leading-relaxed">
                                 {t('category.hero_desc')}
@@ -206,9 +210,7 @@ export default function CategoryPage() {
                             ))
                         ) : (
                             pagedMovies.map((movie, index) => (
-                                <BlurFade key={movie.movie_id} delay={index * 0.05} inView>
-                                    <CardMovie movie={movie} index={index} />
-                                </BlurFade>
+                                <CardMovie key={movie.movie_id} movie={movie} index={index} />
                             ))
                         )}
                     </div>

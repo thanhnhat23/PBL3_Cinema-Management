@@ -324,7 +324,7 @@ export default function LayoutSnacks() {
             </Drawer>
 
             {/* Edit/Add Drawer */}
-            <Drawer isOpen={isEditOpen} onOpenChange={onEditOpenChange} size="sm" classNames={{ base: "bg-sidebar" }}>
+            <Drawer isOpen={isEditOpen} onOpenChange={onEditOpenChange} isDismissable={false} size="sm" classNames={{ base: "bg-sidebar" }}>
                 <DrawerContent>
                     {() => (
                         <>

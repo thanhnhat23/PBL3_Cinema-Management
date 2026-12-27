@@ -29,6 +29,20 @@ namespace CinemaAPI.Controllers
             }
         }
 
+        [HttpGet("get-paged")]
+        public async Task<IActionResult> GetPagedReviews([FromQuery] int page = 1, [FromQuery] int pageSize = 15)
+        {
+            try
+            {
+                var result = await _reviewService.GetPagedReviewsAsync(page, pageSize);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"An error occurred in reviewController.GetPagedReviews: {ex.Message}");
+            }
+        }
+
         [HttpGet("get/{review_id}")]
         public async Task<IActionResult> GetReviewById(string review_id)
         {

@@ -1,13 +1,18 @@
 "use client";
 
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { useCinemaStore } from "@/stores/useCinemaStore";
 import { useEffect } from "react";
 import { useParams } from "next/navigation";
-import { GoogleMapView } from "@/components/ui/google-map";
 import DetailPageSkeleton from "@/components/skeletons/detailPage";
 import { BlurFade } from "@/components/ui/effects/blur-fade";
 import { useTranslation } from "react-i18next";
+
+const GoogleMapView = dynamic(
+  () => import("@/components/ui/google-map").then((m) => m.GoogleMapView),
+  { ssr: false, loading: () => <div className="w-full h-[350px] bg-zinc-100 dark:bg-zinc-800 animate-pulse rounded-sm" /> }
+);
 
 export default function CinemasPage() {
   const { selectedCinema, isFetchingCinemaDetails, fetchCinemaById } = useCinemaStore();
@@ -36,6 +41,8 @@ export default function CinemasPage() {
                     alt="Cinema image"
                     fill
                     priority
+                    sizes="100vw"
+                    quality={75}
                     className="object-cover object-center scale-105"
                 />
                 
@@ -78,6 +85,8 @@ export default function CinemasPage() {
                                     alt={t('cinema_detail.ticket_pricing')}
                                     width={800}
                                     height={600}
+                                    loading="lazy"
+                                    quality={75}
                                     className="w-full h-auto object-cover transition-transform duration-700 group-hover:scale-105"
                                 />
                                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center pointer-events-none">
