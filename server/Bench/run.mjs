@@ -65,6 +65,14 @@ try {
   assert.equal(redis.exitCode, null);
   if (mixed) gateway = await localGateway(env);
   const api = start('dotnet', dll('CinemaAPI'), '--urls', base);
+  // Optional Windows sensitivity test. Limit only this child, leaving the driver and stores alone.
+  if (process.env.BENCH_API_AFFINITY) {
+    assert.equal(process.platform, 'win32');
+    const mask = Number(process.env.BENCH_API_AFFINITY);
+    assert.ok(Number.isSafeInteger(mask) && mask > 0);
+    execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
+      `$ErrorActionPreference='Stop'; $p=Get-Process -Id ${api.pid}; $p.ProcessorAffinity=[IntPtr]${mask}; if ($p.ProcessorAffinity.ToInt64() -ne ${mask}) {throw 'Affinity mismatch'}`], opts);
+  }
   await wait(api, async () => (await fetch(base + '/api/ping')).ok);
   if (mixed) {
     const report = await mixedLoad({ users: read('users'), signalR, base, gateway, profile,

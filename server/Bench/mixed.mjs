@@ -2,6 +2,15 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { createHmac, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
+import { cpus } from 'node:os';
+import { monitorEventLoopDelay } from 'node:perf_hooks';
+
+function hostTimes() {
+  const cores = cpus();
+  const idle = cores.reduce((sum, c) => sum + c.times.idle, 0);
+  const total = cores.reduce((sum, c) => sum + Object.values(c.times).reduce((a,b) => a+b), 0);
+  return { idle, total };
+}
 
 // Only the provider side is simulated. The API persists payments and validates callbacks.
 export async function localGateway(env) {
@@ -66,6 +75,7 @@ export async function mixedLoad({ users, signalR, base, gateway, metrics, audit,
   const { attempts, seats, books, pays, approved } = profiles[profile] ?? {};
   const samples = {}, winners = new Map(), losers = [], orders = [];
   let active = 0, peak = 0;
+  let mapBytes = 0;
   const key = (show, seat) => show + '/' + seat;
   function record(label, start) {
     (samples[label] ??= []).push(performance.now() - start);
@@ -77,6 +87,7 @@ export async function mixedLoad({ users, signalR, base, gateway, metrics, audit,
       ...(body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
     });
     const text = await response.text();
+    if (label === 'map') mapBytes += Buffer.byteLength(text);
     assert.equal(response.status, expectedStatus, label + ' ' + text.slice(0, 180));
     if (!response.ok) return;
     const data = JSON.parse(text);
@@ -171,10 +182,17 @@ export async function mixedLoad({ users, signalR, base, gateway, metrics, audit,
     });
     await http(null, 'showtime/get/1');
     const before = metrics();
+    const lag = monitorEventLoopDelay({ resolution: 10 });
+    lag.enable();
+    const host = hostTimes();
+    const cpu = process.cpuUsage();
     const start = performance.now();
     const outcomes = await Promise.allSettled(users.map((user,i) =>
       session(user,i).finally(() => active--)));
     const elapsedMs = performance.now() - start;
+    const client = process.cpuUsage(cpu);
+    const end = hostTimes();
+    lag.disable();
     const after = metrics();
     const errors = outcomes.filter(x => x.status === 'rejected');
     if (errors.length) {
@@ -215,6 +233,11 @@ export async function mixedLoad({ users, signalR, base, gateway, metrics, audit,
     const count = state => db.bookings.filter(x => x.status === state).length;
     return {
       sessions: users.length, peakInFlight: peak, elapsedMs: +elapsedMs.toFixed(2),
+      diagnostics: {
+        mapBytes, driverCpuSeconds: +((client.user + client.system) / 1e6).toFixed(2),
+        driverMaxLagMs: +(lag.max / 1e6).toFixed(2),
+        hostBusyPercent: +(100 * (1 - (end.idle - host.idle) / (end.total - host.total))).toFixed(1)
+      },
       sessionsPerSecond: +(users.length * 1000 / elapsedMs).toFixed(2),
       holds: winners.size, conflicts: losers.length, released: samples.Unlock.length,
       confirmed: count(1), cancelled: count(2), pending: count(0),

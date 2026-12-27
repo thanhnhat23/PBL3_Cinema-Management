@@ -2,6 +2,8 @@
 
 The [baseline](baseline/profiles.json) at **bf17460** and [updated API](profiles.json) at **04da417** each completed nine bursts. The updated API passed all 25 controls. Confirmation p95 fell for browsing and checkout surge. Mixed traffic was slower against the historical sample, so we also reran both builds in alternating order.
 
+[Mixed traffic diagnosis and CPU controls](#why-mixed-varied)
+
 ## Before and after
 
 Burst duration covers all 1,000 sessions. Confirmation p95 covers only approved journeys. Each comparison uses the median of three per-run values, with changes calculated before rounding. All times are in seconds.
@@ -22,6 +24,50 @@ The [six extra runs](mixed-recheck.json) used the same 1,000-session mix, in ord
 | After | 4.64 | 4.24 | 6.17 | 4.64 |
 
 Median p95 fell 41.9% in this recheck. The direction reversed relative to the historical comparison. The measurements do not establish the cause of the variation or a consistent speedup under mixed traffic.
+
+## Why Mixed varied
+
+A follow-up compared the API at **87c53d7** and **2c601c5** with identical Mixed inputs. The first version shared concurrent database reads. The second also serializes each in-flight seat map once using the MVC JSON options. Completed responses are discarded. Each burst still delivered 27,752,100 bytes of map JSON.
+
+**CPU placement was a major contributor.** With the updated API, the first two runs on four performance cores took 5.91 and 5.98 s at p95. The two intervening efficiency-core runs took 10.25 and 9.83 s. Both configurations used four logical CPUs. This reproduces a substantial gap without changing code or traffic. The original bursts lacked per-core telemetry, so the full historical spread remains unexplained.
+
+**Code impact under the same CPU allocation.** Across three runs per build on four performance cores, median confirmation p95 fell 9.2%, map p95 fell 15.8% and API CPU time fell 10.7%. MySQL Questions rose 1.5%. Default median confirmation p95 improved 4.6% but varied widely. With only the API restricted to two performance cores, the median rose from 6.77 to 7.68 s in two runs per build. The small samples do not establish a universal speedup.
+
+Each row reports all approval journey p95s in run order and the median of each metric. Driver lag is the largest delay observed by a 10 ms Node event loop monitor per run. All [18 diagnostic runs, two preliminary checks and CPU samples](mixed-cpu.json) are separate from the original profile totals.
+
+| CPU placement | API | Confirmation p95 per run (s) | Median (s) | Map p95 (s) | API CPU (s) | Driver lag (ms) | MySQL Questions |
+|---|---|---|---:|---:|---:|---:|---:|
+| Default | Before | 4.21 / 14.67 / 14.84 | 14.67 | 5.26 | 25.80 | 1566 | 17393 |
+| Default | After | 4.00 / 14.00 / 14.53 | 14.00 | 5.04 | 23.56 | 1625 | 17390 |
+| API only, CPU 0 and 2 | Before | 8.16 / 5.37 | 6.77 | 3.48 | 11.78 | 290 | 17846 |
+| API only, CPU 0 and 2 | After | 7.73 / 7.63 | 7.68 | 4.55 | 12.02 | 636 | 17385 |
+| Stack, 4 E-cores | After | 10.25 / 9.83 | 10.04 | 5.61 | 18.48 | 1073 | 17369 |
+| Stack, 4 P-cores | Before | 6.58 / 6.68 / 6.25 | 6.58 | 4.05 | 14.33 | 346 | 19008 |
+| Stack, 4 P-cores | After | 5.91 / 5.98 / 6.62 | 5.98 | 3.41 | 12.80 | 485 | 19290 |
+
+Two preliminary runs on the old build checked the instrumentation before the paired test. They are listed under `preflight` and excluded from the table.
+
+### What the evidence supports
+
+- **Same build, different timings.** Before the change, default runs ranged from 4.21 to 14.84 seconds. During the 14.67 s run the driver recorded 2.01 s of maximum event loop delay, compared with 0.29 s during the 4.21 s run. This can delay HTTP reads, SignalR handling and the next checkout step. It also affects the local MoMo stub in the same Node process. The client timer includes all of this work.
+- **Per-core pressure.** During a slow default run after the change, all four efficiency cores reached 100% in 11 consecutive samples from Windows performance counters while other logical processors had spare capacity. Whole-machine utilization averaged 45.5% over the burst. These are host-wide counters. They cannot attribute individual threads or identify why the scheduler chose a particular CPU in earlier runs.
+- **Data checks.** Every burst still produced 360 confirmations, 40 declines, 50 pending orders, 410 linked seats and 410 matching holds. All runs recorded zero MySQL row lock waits and zero Redis evictions. These counters cannot exclude other sources of I/O latency.
+- **Scope.** The machine hosted every component. The controlled runs change placement for all processes, including the load generator. The default and restricted results should be compared within their own rows. For deployment sizing, repeat on separate hosts with the same CPU allocation and more samples.
+
+### Reproduce the CPU comparison
+
+Use the same driver for both API builds. Run each variant separately after the [setup steps](README.md#how-to-reproduce). Windows reported CPU pairs 0–1, 2–3, 4–5 and 6–7 as performance cores and CPUs 8–11 as efficiency cores on this i5-12450HX. Adapt masks to your CPU topology. The [launcher](mixed-cpu.ps1) restores its original mask on exit.
+
+```powershell
+node server/Bench/run.mjs --mixed default.json
+$env:BENCH_API_AFFINITY = '5'
+try { node server/Bench/run.mjs --mixed api-only.json }
+finally { Remove-Item Env:BENCH_API_AFFINITY }
+pwsh -NoProfile -File server/Bench/mixed-cpu.ps1 -CpuMask 85 -OutputPath performance.json
+pwsh -NoProfile -File server/Bench/mixed-cpu.ps1 -CpuMask 3840 -OutputPath efficiency.json
+```
+
+Mask 5 restricts the API alone after launch. Mask 85 chooses CPUs 0, 2, 4 and 6. Mask 3840 selects 8 through 11. The latter two apply before startup to the whole benchmark process tree, which may also affect runtime worker counts. No affinity setting is applied by default.
 
 ## Where the users went
 

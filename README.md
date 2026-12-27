@@ -64,18 +64,18 @@ WEBSITE DEMO: https://milkywayyy.me
 
 **9,000 simulated sessions · 3,900 bookings · 3,540 payment attempts**
 
-Each profile ran three times with 1,000 concurrent clients on one local API instance. Confirmation time is the median of three p95 measurements from seat map to approved callback. MoMo and VNPAY used signed test responses.
+Each profile ran three times with 1,000 concurrent clients on one local API instance. The Mixed row uses the latest three unrestricted runs after the seat map update. Confirmation time is the median of three p95 measurements from seat map to approved callback. MoMo and VNPAY used signed test responses.
 
 | Profile | Orders per run | Payment attempts | Confirmed | Confirmation p95 |
 |---|---:|---:|---:|---:|
 | Browsing | 100 | 80 | 60 | 7.54 s |
-| Mixed | 450 | 400 | 360 | 14.53 s |
+| Mixed | 450 | 400 | 360 | 14.00 s |
 | Checkout surge | 750 | 700 | 640 | 8.90 s |
 
 - **Seat contention** — 1,000 clients competed for one seat in each of 20 rounds. Exactly one client won each round.
 - **Payment integrity** — All 25 booking and payment checks passed. In 40 concurrent approval/decline pairs, both responses agreed with the stored result.
 
-[Benchmark details and raw data](server/Bench/WORKLOADS.md)
+[Benchmark details and raw data](server/Bench/WORKLOADS.md) · [Mixed latency and CPU placement](server/Bench/WORKLOADS.md#why-mixed-varied)
 
 ---
 
