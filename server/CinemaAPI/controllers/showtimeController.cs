@@ -40,7 +40,7 @@ namespace CinemaAPI.Controllers
             {
                 var item = await _reads.GetAsync(id, _showTimeService);
                 if (item == null) return NotFound("Showtime not found");
-                return Ok(item);
+                return File(item, "application/json; charset=utf-8");
             }
             catch (Exception ex)
             {

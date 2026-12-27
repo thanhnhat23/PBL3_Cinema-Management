@@ -20,17 +20,23 @@ public class AdditionalServiceTests
     [Fact]
     public async Task SeatMapReads_SharesOnlyOverlappingRequestsForTheSameShow()
     {
-        var reads = new SeatMapReads();
+        var options = new Microsoft.AspNetCore.Mvc.JsonOptions();
+        options.JsonSerializerOptions.PropertyNamingPolicy = null;
+        var reads = new SeatMapReads(Microsoft.Extensions.Options.Options.Create(options));
         var service = new Mock<CinemaAPI.Services.Interfaces.IShowTimeService>();
         var loading = new TaskCompletionSource<ShowTime?>(TaskCreationOptions.RunContinuationsAsynchronously);
         service.SetupSequence(s => s.GetShowTimeById(1))
             .Returns(loading.Task)
             .ThrowsAsync(new InvalidOperationException())
             .ReturnsAsync(TestSeedData.CreateShowTime());
-        service.Setup(s => s.GetShowTimeById(2)).ReturnsAsync(TestSeedData.CreateShowTime(2));
+        service.Setup(s => s.GetShowTimeById(3)).ReturnsAsync((ShowTime?)null);
+        Assert.Null(await reads.GetAsync(3, service.Object));
         var first = reads.GetAsync(1, service.Object);
         var second = reads.GetAsync(1, service.Object);
-        Assert.Equal(2, (await reads.GetAsync(2, service.Object))!.showtime_id);
+        var other = TestSeedData.CreateShowTime(2);
+        service.Setup(s => s.GetShowTimeById(2)).ReturnsAsync(other);
+        Assert.Equal(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(other, options.JsonSerializerOptions),
+            await reads.GetAsync(2, service.Object));
         service.Verify(s => s.GetShowTimeById(1), Times.Once);
         loading.SetResult(TestSeedData.CreateShowTime());
         Assert.Same(await first, await second);
