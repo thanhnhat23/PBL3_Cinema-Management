@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { isAxiosError } from 'axios';
 import { _axios } from '@/lib/axios';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { addToast } from '@heroui/toast';
@@ -243,7 +244,9 @@ export const useBookingStore = create<{
             console.error('Error creating booking:', error instanceof Error ? error.message : 'Unknown error');
             addToast({
                 title: i18n.t('toasts.booking.create_error'),
-                description: i18n.t('toasts.booking.create_error_desc'),
+                description: isAxiosError(error) && error.response?.status === 409
+                    ? i18n.t('toasts.booking.seat_conflict')
+                    : i18n.t('toasts.booking.create_error_desc'),
                 color: "danger",
                 variant: "flat"
             });

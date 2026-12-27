@@ -18,6 +18,34 @@ namespace CinemaAPI.Tests;
 public class AdditionalServiceTests
 {
     [Fact]
+    public async Task BookingConflict_PreservesOriginalOrderAndRollsBackOtherSeats()
+    {
+        using var factory = new SqliteTestDbContextFactory();
+        await using var context = factory.CreateContext();
+        TestSeedData.SeedBaseCatalog(context);
+        var user = TestSeedData.CreateUser();
+        context.AddRange(user, TestSeedData.CreateShowTime());
+        foreach (var id in new[] { 1, 2 })
+        {
+            context.Add(new Seat { seat_id = id, room_id = 1, type_id = 1, column_index = id, seat_code = $"A{id}" });
+            context.Add(new ShowTimeSeat { seat_id = id, showtime_id = 1, status = ShowTimeSeatStatus.Available });
+        }
+        await context.SaveChangesAsync();
+        var service = new BookingService(context, new ShowTimeService(context));
+        var request = new BookingCreateRequest { user_id = user.user_id.ToString(), showtime_id = 1, seat_ids = [2] };
+        var first = await service.CreateBookingWithSnacksAsync(request);
+        request.seat_ids = [1, 2];
+        var response = await new CinemaAPI.Controllers.bookingController(service).CreateBooking(request);
+        Assert.IsType<Microsoft.AspNetCore.Mvc.ConflictObjectResult>(response);
+        await using var check = factory.CreateContext();
+        Assert.Single(await check.Bookings.ToListAsync());
+        var seats = await check.ShowTimeSeats.OrderBy(s => s.seat_id).ToArrayAsync();
+        Assert.Null(seats[0].booking_id);
+        Assert.Equal(ShowTimeSeatStatus.Available, seats[0].status);
+        Assert.Equal(first.booking_id, seats[1].booking_id);
+    }
+
+    [Fact]
     public async Task AdminService_GetTotalsAndAggregations_Works()
     {
         using var factory = new SqliteTestDbContextFactory();

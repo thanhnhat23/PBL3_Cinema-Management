@@ -1676,6 +1676,7 @@
       "auth_required": "Cần đăng nhập",
       "auth_required_desc": "Vui lòng đăng nhập để thực hiện đặt vé.",
       "create_error": "Lỗi đặt vé",
+      "seat_conflict": "Một hoặc nhiều ghế đã có người đặt. Vui lòng chọn lại ghế.",
       "create_error_desc": "Đã xảy ra lỗi khi tạo đơn hàng. Vui lòng thử lại."
     }
   }

@@ -7,6 +7,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CinemaAPI.Services.Implementations
 {
+    public sealed class SeatUnavailableException() : Exception("One or more seats are unavailable.");
+
     public class BookingService : BaseService<Booking>, IBookingService
     {
         private new readonly AppDbContext _dbContext;
@@ -322,25 +324,24 @@ namespace CinemaAPI.Services.Implementations
                 // Assign booked seats to this booking if seat_ids were provided
                 if (seatIds.Count > 0)
                 {
-                    var showtimeSeats = await _dbContext.ShowTimeSeats
-                        .Where(sts => sts.showtime_id == request.showtime_id && seatIds.Contains(sts.seat_id))
-                        .ToListAsync();
-
-                    if (showtimeSeats.Count != seatIds.Count)
-                        throw new Exception("One or more seats not found in this showtime");
-
-                    foreach (var sts in showtimeSeats)
-                    {
-                        sts.booking_id = booking.booking_id;
-                        sts.status = ShowTimeSeatStatus.Booked;
-                    }
-
-                    _dbContext.ShowTimeSeats.UpdateRange(showtimeSeats);
-                    await _dbContext.SaveChangesAsync();
+                    // Claim only free rows in one write. A partial claim rolls back with the order.
+                    var claimed = await _dbContext.ShowTimeSeats
+                        .Where(s => s.showtime_id == request.showtime_id && seatIds.Contains(s.seat_id)
+                            && s.status == ShowTimeSeatStatus.Available && s.booking_id == null)
+                        .ExecuteUpdateAsync(update => update
+                            .SetProperty(s => s.booking_id, booking.booking_id)
+                            .SetProperty(s => s.status, ShowTimeSeatStatus.Booked));
+                    if (claimed != seatIds.Count)
+                        throw new SeatUnavailableException();
                 }
 
                 await transaction.CommitAsync();
                 return booking;
+            }
+            catch (SeatUnavailableException)
+            {
+                await transaction.RollbackAsync();
+                throw;
             }
             catch (Exception e)
             {

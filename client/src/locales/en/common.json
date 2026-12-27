@@ -1676,6 +1676,7 @@
       "auth_required": "Login required",
       "auth_required_desc": "Please login to proceed with booking.",
       "create_error": "Booking error",
+      "seat_conflict": "One or more seats are no longer available. Please choose your seats again.",
       "create_error_desc": "An error occurred while creating your order. Please try again."
     }
   }
