@@ -1,3 +1,5 @@
+import { API_BASE_URL } from "@/lib/config";
+import { SITE_URL } from "@/lib/site";
 import type { Metadata } from "next";
 
 type MovieSeo = {
@@ -11,11 +13,7 @@ type Props = {
   params: Promise<{ id: string }>;
 };
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL
-  ? `${process.env.NEXT_PUBLIC_API_URL}/api`
-  : process.env.NODE_ENV === "development"
-    ? "http://localhost:5143/api"
-    : "https://cinema-api-vetv.onrender.com/api";
+const API_BASE = `${API_BASE_URL}/api`;
 
 const truncate = (text: string, max = 160) => {
   if (text.length <= max) return text;
@@ -56,7 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const imageUrl = movie.poster_path
     ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
-    : "https://milkywayyy.me/logo.png";
+    : `${SITE_URL}/logo.png`;
   const canonical = `/movies/${id}`;
 
   return {
@@ -68,7 +66,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title: `${movie.title} | MilkyWayyy Cinema`,
       description: description,
-      url: `https://milkywayyy.me${canonical}`,
+      url: `${SITE_URL}${canonical}`,
       type: "video.movie",
       images: [{ url: imageUrl }],
     },

@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
     title: "Diễn viên | MilkyWayyy Cinema",
     description: "Xem danh sách diễn viên và vai diễn nổi bật của họ tại MilkyWayyy Cinema.",
     images: ["https://i.pinimg.com/736x/06/74/65/067465e6f2d33400aab1630e2a307478.jpg"],
-    url: "https://milkywayyy.me/actors",
+    url: `${SITE_URL}/actors`,
     type: "website",
   },
   twitter: {

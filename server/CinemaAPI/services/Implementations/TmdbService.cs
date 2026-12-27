@@ -17,7 +17,7 @@ public class TmdbService : ITmdbService
     // SQL
     private readonly AppDbContext _dbContext;
     // NoSQL
-    private readonly MongoDbContext _mongoDbContext;
+    private readonly IServiceProvider _services;
     private readonly TmdbConfig _config;
     private readonly ILogger<TmdbService> _logger;
     private readonly SyncLogTracker? _syncLogTracker;
@@ -25,14 +25,14 @@ public class TmdbService : ITmdbService
     public TmdbService(
         HttpClient httpClient,
         AppDbContext sqlContext,
-        MongoDbContext mongoContext,
+        IServiceProvider services,
         IOptions<TmdbConfig> config,
         ILogger<TmdbService> logger,
         SyncLogTracker? syncLogTracker = null)
     {
         _httpClient = httpClient;
         _dbContext = sqlContext;
-        _mongoDbContext = mongoContext;
+        _services = services;
         _config = config.Value;
         _logger = logger;
         _syncLogTracker = syncLogTracker;
@@ -254,6 +254,7 @@ public class TmdbService : ITmdbService
         if (_config == null || _config.ConfigEndpoints == null)
             throw new Exception("TmdbConfig is missing in appsettings.json");
 
+        var reviews = _services.GetRequiredService<MongoDbContext>().Reviews;
         var sw = System.Diagnostics.Stopwatch.StartNew();
         var api_key = _config.ApiKey;
         var movies = await _dbContext.Movies.AsNoTracking().ToListAsync(ct);
@@ -293,7 +294,7 @@ public class TmdbService : ITmdbService
                     {
                         var normalizedUsername = review.author_details?.username ?? review.author;
 
-                        var existingReview = await _mongoDbContext.Reviews
+                        var existingReview = await reviews
                             .Find(r => r.movie_id == movie.movie_id
                                        && r.username == normalizedUsername
                                        && r.comment == review.content)
@@ -301,7 +302,7 @@ public class TmdbService : ITmdbService
 
                         if (!existingReview)
                         {
-                            await _mongoDbContext.Reviews.InsertOneAsync(new Review
+                            await reviews.InsertOneAsync(new Review
                             {
                                 movie_id = movie.movie_id,
                                 user_id = null,

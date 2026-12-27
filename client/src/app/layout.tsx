@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -20,7 +21,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://milkywayyy.me"),
+  metadataBase: new URL(SITE_URL),
   applicationName: "MilkyWayyy Cinema",
 
   title: {
@@ -68,7 +69,7 @@ export const metadata: Metadata = {
     title: "MilkyWayyy Cinema",
     siteName: "MilkyWayyy Cinema",
     description: "Website đồ án Công nghệ phần mềm 2026 - Đặt vé xem phim trực tuyến tại MilkyWayyy Cinema. Duyệt phim mới nhất, kiểm tra lịch chiếu và đặt chỗ ngồi. Đặt vé nhanh chóng, thanh toán an toàn và ưu đãi độc quyền.",
-    url: "https://milkywayyy.me",
+    url: SITE_URL,
     locale: "vi_VN",
     images: [
       {

@@ -1,5 +1,6 @@
 'use client'
 
+import { API_BASE_URL } from "@/lib/config";
 import { HeroUIProvider } from '@heroui/react'
 import { ToastProvider } from "@heroui/toast";
 import { useEffect, useRef } from 'react';
@@ -51,10 +52,7 @@ function HealthGuard({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const checkHealth = async () => {
       try {
-        const apiUrl = process.env.NEXT_PUBLIC_API_URL || 
-                      (process.env.NODE_ENV === 'development' ? 'http://localhost:5143' : 'https://cinema-api-vetv.onrender.com');
-        
-        const response = await fetch(`${apiUrl}/api/ping`, { 
+        const response = await fetch(`${API_BASE_URL}/api/ping`, {
           cache: 'no-store',
           method: 'GET',
         });

@@ -1,13 +1,9 @@
+import { API_BASE_URL } from "@/lib/config";
 import axios, { AxiosHeaders } from 'axios';
 import { useAuthStore } from '@/stores/useAuthStore';
 
 export const _axios = axios.create({
-  baseURL:
-    process.env.NEXT_PUBLIC_API_URL
-      ? `${process.env.NEXT_PUBLIC_API_URL}/api`
-      : process.env.NODE_ENV === 'development'
-        ? 'http://localhost:5143/api'
-        : 'https://cinema-api-vetv.onrender.com/api',
+  baseURL: `${API_BASE_URL}/api`,
   headers: {
     'Content-Type': 'application/json',
   },

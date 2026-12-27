@@ -50,7 +50,6 @@ public class AuthAndReviewServiceTests
             userName: "new-user",
             email: "new-user@example.com",
             password: "Password123!",
-            role: "User",
             birthDate: new DateTime(2000, 1, 1)),
             role: null);
 
@@ -78,7 +77,6 @@ public class AuthAndReviewServiceTests
             userName: "another",
             email: "dupe@example.com",
             password: "Password123!",
-            role: "User",
             birthDate: new DateTime(2001, 1, 1)), null));
     }
 

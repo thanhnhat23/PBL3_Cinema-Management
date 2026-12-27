@@ -21,7 +21,7 @@
 
 </div>
 
-WEBSITE DEMO: https://milkywayyy.me
+WEBSITE DEMO: https://milkywayyy.vercel.app
 
 ---
 

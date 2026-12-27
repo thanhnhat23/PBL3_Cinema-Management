@@ -28,7 +28,7 @@ builder.Services.AddCors(options =>
                         "http://127.0.0.1:3000",
                         "http://cinema_client",   // Docker service name
                         "https://cinema-client-vetv.onrender.com", // Deployed client
-                        "https://milkywayyy.me"
+                        "https://milkywayyy.vercel.app"
                     )
                         .AllowAnyMethod()
                         .AllowAnyHeader()
